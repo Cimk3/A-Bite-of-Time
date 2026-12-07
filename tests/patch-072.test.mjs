@@ -33,7 +33,7 @@ test('0.7.2 adds exactly 21 items, preserves 538 indices, nine ads, IDs, UUIDs, 
  for(const[pack,uuids]of Object.entries(old.uuids)){const m=read(`packs/${pack}/manifest.json`);assert.deepEqual([m.header.uuid,...m.modules.map(x=>x.uuid)],uuids);}
  for(const[folder,entries]of [['recipes',old.crafting],['loot_tables/blocks',old.loot]])for(const[f,h]of Object.entries(entries))assert.equal(createHash('sha256').update(readFileSync(`${bp}/${folder}/${f}`)).digest('hex'),h,f);
  for(const[f,states]of Object.entries(old.cropStates))assert.deepEqual(read(`${bp}/blocks/${f}`)['minecraft:block'].description.states,states);
- const lines=n=>readFileSync(`${bp}/functions/mcpe_food/${n}.mcfunction`,'utf8').trim().split('\n');assert.equal(lines('tasting_new').length,districtProps.length);assert.equal(lines('clothing_store').length,13);assert.equal(lines('clothing_fixtures').length,4);assert.equal(lines('clothing_items').length,9);assert.equal(lines('transit_equipment').length,3);assert.equal(lines('electronics').length,53);assert.equal(lines('office_stationery').length,9);assert.deepEqual(lines('electronics').slice(0,42),old.functions['electronics.mcfunction'].trim().split('\n'));
+ const lines=n=>readFileSync(`${bp}/functions/mcpe_food/${n}.mcfunction`,'utf8').trim().split('\n');assert.equal(lines('tasting_new').length,districtProps.length);assert.equal(lines('clothing_store').length,13);assert.equal(lines('clothing_fixtures').length,4);assert.equal(lines('clothing_items').length,9);assert.equal(lines('transit_equipment').length,7);assert.equal(lines('electronics').length,53);assert.equal(lines('office_stationery').length,9);assert.deepEqual(lines('electronics').slice(0,42),old.functions['electronics.mcfunction'].trim().split('\n'));
  const groups=read(`${bp}/item_catalog/crafting_item_catalog.json`)['minecraft:crafting_items_catalog'].categories[0].groups,names=groups.map(g=>g.group_identifier.name);assert.equal(names.indexOf('mcpe_food:group_clothing_items'),names.indexOf('mcpe_food:group_clothing_fixtures')+1);
  for(const d of clothingItems){const c=read(`${bp}/items/${d.key}.json`)['minecraft:item'].components;assert.equal(c['minecraft:wearable'],undefined);assert.equal(c['minecraft:block_placer'],undefined);assert.equal(c['minecraft:food'],undefined);}
 });
@@ -41,7 +41,7 @@ test('explicit orientation is synchronized, subtracts client body yaw, and leave
  const animation=read(`${rp}/animations/mcpe_food/display_facing.animation.json`).animations['animation.mcpe_food.display_facing'];
  for(const bone of ['food','ware'])assert.ok(animation.bones[bone].rotation[1].includes('- q.body_y_rotation'));
  for(const name of ['surface_display','digital_ad_display','clothing_display']){const b=read(`${bp}/entities/${name}.json`)['minecraft:entity'];assert.deepEqual(b.description.properties['mcpe_food:display_facing'],{type:'int',range:[0,4],default:0,client_sync:true});const c=read(`${rp}/entity/mcpe_food/${name}.entity.json`)['minecraft:client_entity'].description;assert.deepEqual(c.scripts.animate,[{display_facing:"q.property('mcpe_food:display_facing') > 0"}]);}
- for(const name of ['tray_food_display','advert_display'])assert.equal(read(`${bp}/entities/${name}.json`)['minecraft:entity'].description.properties['mcpe_food:display_facing'],undefined);
+ for(const name of ['tray_food_display','advert_display'])assert.equal(read(`${bp}/entities/${name}.json`)['minecraft:entity'].description.properties['mcpe_food:display_facing'].client_sync,true);
  const a=read(`${bp}/mcpe_food_build.json`),b=read(`${rp}/mcpe_food_build.json`);assert.deepEqual(a,b);assert.equal(a.version,read('package.json').version);for(const pack of[bp,rp])assert.ok(read(`${pack}/manifest.json`).header.name.includes(a.build));
 });
 test('all affected walls and two 2x1 information screens retain anchors and publish explicit four-way directions',async()=>{
@@ -55,7 +55,7 @@ test('checkout and new floor devices use nearest player cardinal; old food remai
  for(const k of ['supermarket_checkout',...patch072Props.filter(d=>!d.wallOnly).map(d=>d.key)])for(const[x,z,code]of[[3,0,2],[-3,0,4],[0,-3,1],[0,3,3],[2,3,3],[-3,-2,4]]){
   const{d,p,b}=setup();p.location={x:.5+x,y:1,z:.5+z};const r=await place(p,b,k);assert.ok(r,k);assert.equal(d.getEntities()[0].getProperty('mcpe_food:display_facing'),code,k);const before=JSON.stringify(r);loadDecorRecords();reconcileDecor();assert.equal(JSON.stringify(saved()[0]),before);removeDecor(r,false);
  }
- const{d,p,b}=setup();await place(p,b,'plate');assert.equal(d.getEntities()[0].getProperty('mcpe_food:display_facing'),0);
+ const{d,p,b}=setup();await place(p,b,'plate');assert.equal(d.getEntities()[0].getProperty('mcpe_food:display_facing')>0,true);
 });
 test('rack insertion consumes one item even in creative, slots reject full/hat, and retrieval conserves complete suits',async()=>{
  for(const spec of rackSpecs){const{d,p,b}=setup();p.mode='Creative';await place(p,b,spec.key);p.container.setItem(0,new ItemStack(id('display_suit_navy'),spec.capacity+1));

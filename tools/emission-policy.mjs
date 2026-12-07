@@ -16,6 +16,13 @@ import {scenarioScreens} from '../.build/scenario-catalog.js';
 import {electronics} from '../.build/electronics-catalog.js';
 const devices=new Map(electronics.map(d=>[`device_${d.key}`,d]));
 export function emissionIsValid(image,colorKey){
+  if(/^trade110_(fire_rescue|laundry_shop|repair_shop)$/.test(colorKey)){
+    return image.width===128&&image.height===128&&image.pixels.every((value,index)=>{
+      if(index%4!==1||value===0)return true;
+      const pixel=(index-1)/4,x=pixel%128,y=Math.floor(pixel/128);
+      return value<=9&&x>=4&&x<124&&y>=32&&y<72;
+    });
+  }
   if(colorKey.startsWith('patch100_')){
     const key=colorKey.slice(9);
     return districtKeys.has(key)&&image.width===128&&image.height===128&&image.pixels.every((value,index)=>{

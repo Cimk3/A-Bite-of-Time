@@ -1,3 +1,4 @@
+import {detail106} from './patch-106-art.mjs';
 import {fixedLaptopKeys} from '../.build/electronics-catalog.js';
 /** Original 128px UV atlases and modeled electronics; units are sixteenths of a block. */
 import {lifestyleCubes,lifestyleTexture} from './lifestyle-art.mjs';
@@ -18,6 +19,9 @@ function part(x,y,z,w,h,d,role=0,overrides={},rotation,pivot){
     ...(rotation?{rotation,pivot}:{}),...(overrides.only?{faces:overrides.only}:{})};
 }
 export function electronicCubes(device){
+ return detail106(device.key,base106Cubes(device),device.model==="network"?[[98,20],[98,0],[98,10]]:[[98,64],[114,64],[98,72]]);
+}
+function base106Cubes(device){
   if(device.model==='network')return lifestyleCubes(device.key);
   if(['register','scanner','receipt'].includes(device.model))return serviceCubes(device.key);
   const a=[],put=(...args)=>{const p=part(...args);a.push(p);return p;};
@@ -323,9 +327,12 @@ export function electronicTexture(device){
       rect(color,21,18,32,6,[72,90,114,255]);
       rect(color,42,29,32,6,[70,110,107,255]);
       rect(color,23,41,50,2,[113,128,147,255]);
+    }else if(device.style==='gaming'){
+      rect(color,5,5,86,30,[78,63,111,255]);rect(color,9,10,29,19,[151,96,119,255]);
+      for(let i=0;i<3;i++)rect(color,6+i*29,39,25,11,[76+i*12,91,127,255]);
     }else{
       for(let y=0;y<50;y++){
-        const edge=Math.round(29+12*Math.sin(y/12));
+        const edge=Math.round(30+15*Math.sin(y/12)+5*Math.cos(y/6));
         rect(color,0,y,edge,1,[38,62,89,255]);
         rect(color,edge,y,96-edge,1,[45,78,108,255]);
       }

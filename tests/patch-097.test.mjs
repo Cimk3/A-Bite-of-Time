@@ -51,10 +51,10 @@ test('0.9.9 appends the post office to the 0.9.7 catalog and advances the numeri
  for(const [folder,files] of [['recipes',old.crafting],['loot_tables/blocks',old.loot]])
   for(const [file,digest] of Object.entries(files))assert.equal(checksum(bp+folder+'/'+file),digest,file);
  for(const [file,body] of Object.entries(old.functions))
-  if(!['build_info.mcfunction','tasting_new.mcfunction'].includes(file))assert.equal(bytes(bp+'functions/mcpe_food/'+file).toString(),body,file);
+  if(file==='transit_equipment.mcfunction')assert.ok(bytes(bp+'functions/mcpe_food/'+file).toString().startsWith(body));else if(!['build_info.mcfunction','tasting_new.mcfunction'].includes(file))assert.equal(bytes(bp+'functions/mcpe_food/'+file).toString(),body,file);
  for(const base of [bp,rp]){
-  assert.deepEqual(read(base+'manifest.json').header.version,[1,0,1]);
-  assert.equal(read(base+'mcpe_food_build.json').build,'1.0.1-release.1');
+  assert.deepEqual(read(base+'manifest.json').header.version,[1,1,1]);
+  assert.equal(read(base+'mcpe_food_build.json').build,'1.1.1-release.1');
  }
 });
 

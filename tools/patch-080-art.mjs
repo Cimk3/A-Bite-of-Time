@@ -1,3 +1,4 @@
+import {detail106} from './patch-106-art.mjs';
 import {patch096Cubes,patch096Texture} from './patch-096-art.mjs';
 /** Approved 0.8.0 concepts, static cuboid models and original fixed UIs. */
 import {canvas,rect,text,png} from './art.mjs';
@@ -5,6 +6,9 @@ import {pruneFaces} from './detail-art.mjs';
 import {northFacingCubes} from './patch-072-art.mjs';
 import {patch080Screens} from '../.build/patch-080-catalog.js';
 export function patch080Cubes(key){
+ return detail106(key,base106Cubes(key),[[100,64],[100,68],[100,72]]);
+}
+function base106Cubes(key){
  if(key==='laboratory_dual_monitor_set'||key==='template_ai_triple_monitor_set')return patch096Cubes(key);
  const a=[],p=(x,y,z,w,h,d,color=0)=>{const c={origin:[x,y,z],size:[w,h,d],color,material:'ware'};a.push(c);return c;};
  const face=(x,y,z,w,h,uv=[0,0],size=[96,56],material='ware')=>{const c=p(x,y,z,w,h,.04,1);c.material=material;c.uv={south:{uv,uv_size:size,material_instance:material}};return c;};

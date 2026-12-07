@@ -101,7 +101,7 @@ test('an upper slab is a table surface but cannot replace a complete poster back
 });
 test('independent advertisements place on all four wall directions and keep their own rotation',async()=>{
   for(const[face,angle]of[['North',0],['South',180],['East',-90],['West',90]]){
-    const{dimension,player,base}=setup();player.container.setItem(0,new ItemStack('mcpe_food:ad_lamb'));state.responses=[{selection:0}];interact(player,base,true,face);await tick();const r=saved()[0];assert.equal(r.direction,face.toLowerCase());assert.equal(entityFor(dimension,r,'poster').rotation.y,angle);removeDecor(r,false);
+    const{dimension,player,base}=setup();player.container.setItem(0,new ItemStack('mcpe_food:ad_lamb'));state.responses=[{selection:0}];interact(player,base,true,face);await tick();const r=saved()[0];assert.equal(r.direction,face.toLowerCase());assert.equal(entityFor(dimension,r,'poster').getProperty('mcpe_food:display_facing'),facingFromYaw(angle));removeDecor(r,false);
   }
 });
 test('full inventory or canceled poster dialog cannot lose the poster or replace backing blocks',async()=>{
@@ -131,7 +131,7 @@ test('all tabletop electronics sit on full blocks, bookshelves and wood/stone/co
 
 test('electronic placement preserves the four chosen directions',async()=>{
   for(const[rotation,direction,yaw]of [[0,'south',180],[90,'west',90],[180,'north',0],[270,'east',-90]]){
-    const{dimension,player,base}=setup();player.getRotation=()=>({x:0,y:rotation});const r=await place(player,base,'keyboard_mouse_set');assert.equal(r.direction,direction);assert.equal(entityFor(dimension,r).rotation.y,yaw);removeDecor(r,false);
+    const{dimension,player,base}=setup();player.getRotation=()=>({x:0,y:rotation});const r=await place(player,base,'keyboard_mouse_set');assert.equal(r.direction,direction);assert.equal(entityFor(dimension,r).getProperty('mcpe_food:display_facing'),facingFromYaw(yaw));removeDecor(r,false);
   }
 });
 
@@ -180,7 +180,7 @@ test('cardinal device-front facing follows player position and remains frozen th
       if(fixedLaptopKeys.has(d.key)){
         assert.equal(entity.getProperty('mcpe_food:display_facing'),facingFromYaw(r.yaw));
         assert.equal(entity.getRotation().y,0);
-      }else assert.equal(entity.rotation.y,r.yaw);
+      }else assert.equal(entity.getProperty('mcpe_food:display_facing'),facingFromYaw(r.yaw));
     };
     assert.equal(Math.abs(r.yaw%90),0);assert.ok((normal.x*dx+normal.z*dz)/Math.hypot(dx,dz)>=Math.SQRT1_2-1e-8);assertFacing(e);
     player.location={x:-3,y:1,z:2};base.setPermutation({typeId:'minecraft:oak_double_slab',getAllStates:()=>({})});reconcileDecor();assertFacing(e);assert.equal(e.location.y,1);
@@ -189,20 +189,20 @@ test('cardinal device-front facing follows player position and remains frozen th
 });
 
 test('legacy screen records without yaw keep their stored cardinal direction after upgrade',async()=>{
-  const{dimension,player,base}=setup(),r=await place(player,base,'macbook_open');delete r.yaw;r.direction='east';world.setDynamicProperty('mcpe_food:decor:'+r.uid,JSON.stringify(r));loadDecorRecords();reconcileDecor();assert.equal(saved()[0].yaw,undefined);assert.equal(entityFor(dimension,r).rotation.y,-90);
+  const{dimension,player,base}=setup(),r=await place(player,base,'macbook_open');delete r.yaw;r.direction='east';world.setDynamicProperty('mcpe_food:decor:'+r.uid,JSON.stringify(r));loadDecorRecords();reconcileDecor();assert.equal(saved()[0].yaw,undefined);assert.equal(entityFor(dimension,r).getProperty('mcpe_food:display_facing'),facingFromYaw(-90));
 });
 
 test('old router and server records keep their direction until replaced',async()=>{
   for(const key of ['router','server_cabinet']){
     const{dimension,player,base}=setup(),r=await place(player,base,key);delete r.yaw;r.direction='east';world.setDynamicProperty('mcpe_food:decor:'+r.uid,JSON.stringify(r));
-    loadDecorRecords();reconcileDecor();assert.equal(saved()[0].yaw,undefined);assert.equal(entityFor(dimension,r).rotation.y,-90);removeDecor(saved()[0],false);
-    system.currentTick+=10;player.location={x:.5,y:1,z:3};const placed=await place(player,base,key);assert.equal(placed.yaw,-180);assert.equal(entityFor(dimension,placed).rotation.y,-180);removeDecor(placed,false);
+    loadDecorRecords();reconcileDecor();assert.equal(saved()[0].yaw,undefined);assert.equal(entityFor(dimension,r).getProperty('mcpe_food:display_facing'),facingFromYaw(-90));removeDecor(saved()[0],false);
+    system.currentTick+=10;player.location={x:.5,y:1,z:3};const placed=await place(player,base,key);assert.equal(placed.yaw,-180);assert.equal(entityFor(dimension,placed).getProperty('mcpe_food:display_facing'),facingFromYaw(-180));removeDecor(placed,false);
   }
 });
 
 test('0.5.1 diagonal device records snap once on load without losing their identity or inventory',async()=>{
   const{dimension,player,base}=setup(),r=await place(player,base,'macbook_open'),e=entityFor(dimension,r);r.yaw=37;world.setDynamicProperty('mcpe_food:decor:'+r.uid,JSON.stringify(r));e.teleport(e.location,{rotation:{x:0,y:37}});e.setDynamicProperty('mcpe_food:yaw',37);
-  loadDecorRecords();reconcileDecor();const next=saved()[0];assert.equal(next.uid,r.uid);assert.equal(next.definition,r.definition);assert.equal(next.yaw,0);assert.equal(next.revision,r.revision+1);assert.equal(entityFor(dimension,r).rotation.y,0);assert.equal(dimension.drops.length,0);const revision=next.revision;
+  loadDecorRecords();reconcileDecor();const next=saved()[0];assert.equal(next.uid,r.uid);assert.equal(next.definition,r.definition);assert.equal(next.yaw,0);assert.equal(next.revision,r.revision+1);assert.equal(entityFor(dimension,r).getProperty('mcpe_food:display_facing'),facingFromYaw(0));assert.equal(dimension.drops.length,0);const revision=next.revision;
   loadDecorRecords();reconcileDecor();assert.equal(saved()[0].revision,revision);assert.equal(player.container.count(r.definition),0);
 });
 
@@ -307,4 +307,129 @@ test('0.6.0 props keep four-way placement, blocking, concurrent occupancy and pe
  base.setPermutation({typeId:'minecraft:oak_double_slab',getAllStates:()=>({})});reconcileDecor();assert.equal(e.location.y,1);removeDecor(saved()[0],false);
  dimension.put('minecraft:stone',{x:0,y:1,z:0});player.container.setItem(0,new ItemStack('mcpe_food:'+d.key));interact(player,base);await tick();assert.equal(saved().length,0);assert.equal(player.container.count('mcpe_food:'+d.key),1);
  }
+});
+
+
+test('existing surface records gain correctly oriented cabinet collision and clear it on removal',async()=>{
+  const {dimension,player,base}=setup();player.location={x:3.5,y:1,z:.5};
+  const record=await place(player,base,'atm_terminal');
+  assert.equal(record.kind,'surface');
+  const part=level=>dimension.getBlock({x:0,y:1+level,z:0});
+  assert.equal(part(0).typeId,'mcpe_food:atm_terminal_body_full_0');
+  assert.equal(part(1).typeId,'mcpe_food:atm_terminal_body_full_1');
+  const facing=entityFor(dimension,record).getProperty('mcpe_food:display_facing');
+  assert.equal(part(0).permutation.getState('minecraft:cardinal_direction'),['','north','east','south','west'][facing]);
+
+  part(0).setPermutation({typeId:'minecraft:air',getAllStates:()=>({})});
+  part(1).setPermutation({typeId:'minecraft:air',getAllStates:()=>({})});
+  loadDecorRecords();await tick();reconcileDecor();
+  assert.deepEqual(saved()[0],record);
+  assert.equal(part(1).typeId,'mcpe_food:atm_terminal_body_full_1');
+
+  const breaking={player,block:part(1),cancel:false};
+  state.breakBlock(breaking);await tick();
+  assert.equal(breaking.cancel,true);
+  assert.equal(saved().length,0);
+  assert.equal(part(0).typeId,'minecraft:air');
+  assert.equal(part(1).typeId,'minecraft:air');
+  assert.equal(dimension.drops.filter(e=>e.item.typeId==='mcpe_food:atm_terminal').length,1);
+});
+
+test('half-block support clips helper height',async()=>{
+  const {dimension,player,base}=setup('minecraft:oak_slab',{'minecraft:vertical_half':'bottom'});
+  const washer=await place(player,base,'front_load_washer');
+  assert.equal(dimension.getBlock({x:0,y:1,z:0}).typeId,'mcpe_food:front_load_washer_body_half_0');
+  assert.equal(entityFor(dimension,washer).location.y,.5);
+});
+
+test('all seven feedback items gain collision on placement and after old-record reload',async()=>{
+  const items=[
+    'laboratory_incubator','laboratory_cloud_storage_array','open_reel_tape_recorder',
+    'road_safety_barrier','riot_shield_display','ai_inference_workstation','field_news_camera',
+  ];
+  for(const key of items)for(const [x,z] of [[3,0],[0,3],[-3,0],[0,-3]]){
+    const {dimension,player,base}=setup();
+    player.location={x:x+.5,y:1,z:z+.5};
+    const record=await place(player,base,key);
+    const lower=dimension.getBlock({x:0,y:1,z:0});
+    assert.equal(lower.typeId,'mcpe_food:'+key+'_body_full_0');
+    const facing=entityFor(dimension,record).getProperty('mcpe_food:display_facing');
+    assert.equal(lower.permutation.getState('minecraft:cardinal_direction'),['','north','east','south','west'][facing]);
+    lower.setPermutation({typeId:'minecraft:air',getAllStates:()=>({})});
+    loadDecorRecords();await tick();reconcileDecor();
+    assert.deepEqual(saved()[0],record);
+    assert.equal(lower.typeId,'mcpe_food:'+key+'_body_full_0');
+    removeDecor(record,false);
+    assert.equal(lower.typeId,'minecraft:air');
+  }
+});
+
+
+test('trade props place natively in every direction and recover their backing and supports',async()=>{
+  const {tradeProps}=await import('../.build/patch-110-catalog.js');
+  const {nativeRight,patch090Cells}=await import('../.build/patch-090-grid.js');
+  const normals={north:[0,-1],east:[1,0],south:[0,1],west:[-1,0]};
+  for(const d of tradeProps)for(const [direction,[x,z]] of Object.entries(normals)){
+    const {dimension,player,base}=setup();
+    player.mode='Creative';player.location={x:.5+x*3,y:1,z:.5+z*3};
+    const right=nativeRight(direction);
+    for(let level=0;level<(d.wallOnly?d.height:1);level++)for(let i=0;i<d.size[0];i++){
+      dimension.put('minecraft:stone',{x:right.x*i,y:level,z:right.z*i});
+    }
+    player.container.setItem(0,new ItemStack('mcpe_food:'+d.key));
+    interact(player,base,true,d.wallOnly?direction:'Up');
+    await tick();
+    const record=saved()[0];assert.equal(record?.definition,'mcpe_food:'+d.key,d.key+direction);
+    assert.equal(record.direction,direction);
+    const cells=patch090Cells(d,d.wallOnly?{x,y:-1,z}:base.location,direction);
+    for(const [i,cell] of cells.entries()){
+      const block=dimension.getBlock(cell);
+      assert.equal(block.typeId,'mcpe_food:'+d.key+'_part_'+i);
+      assert.equal(block.permutation.getState('minecraft:cardinal_direction'),direction);
+    }
+    const displayCount=d.mount==='top'?1:0;
+    assert.equal(dimension.getEntities().length,displayCount);
+    loadDecorRecords();await tick();reconcileDecor();
+    assert.equal(dimension.getEntities().length,displayCount);
+    assert.deepEqual(saved(),[record]);
+    if(d.wallOnly){
+      const last=cells.at(-1);
+      const backing=dimension.getBlock({x:last.x-x,y:last.y,z:last.z-z});
+      const breaking={player,block:backing,cancel:false};
+      state.breakBlock(breaking);await tick();
+      assert.equal(breaking.cancel,false);
+    }else removeDecor(record,false);
+    assert.ok(cells.every(cell=>dimension.getBlock(cell).isAir));
+    assert.equal(saved().length,0);
+  }
+});
+
+test('all six trade surfaces accept small objects and release them once when the stand is removed',async()=>{
+  const {tradeProps}=await import('../.build/patch-110-catalog.js');
+  for(const d of tradeProps.filter(d=>d.mount==='top')){
+    const {dimension,player,base}=setup();
+    player.mode='Creative';player.location={x:.5,y:1,z:3.5};
+    dimension.put('minecraft:stone',{x:1,y:0,z:0});
+    const table=await place(player,base,d.key);
+    assert.equal(table?.definition,'mcpe_food:'+d.key);
+    const display=entityFor(dimension,table,'whole');
+    assert.ok(display,d.key+' complete display');
+    assert.deepEqual(display.location,{x:d.size[0]/2,y:1,z:.5});
+    display.remove();
+    loadDecorRecords();reconcileDecor();
+    assert.ok(entityFor(dimension,table,'whole'),d.key+' restored display');
+    assert.equal(dimension.getEntities().length,1,d.key+' one display per table');
+    const top=dimension.getBlock({x:d.size[0]-1,y:1,z:0});
+    const key=d.group==='laundry_shop'?'laundry_iron':d.group==='repair_shop'?'repair_scanner':'ceramic_plate';
+    const accessory=d.group==='fire_rescue'?'glass':key;
+    await place(player,top,accessory);
+    const child=saved().find(r=>r.definition==='mcpe_food:'+accessory);
+    assert.ok(child,d.key+' child placement');
+    assert.deepEqual(child.support,top.location);
+    removeDecor(table,false);
+    reconcileDecor();await tick();
+    assert.equal(saved().length,0,d.key);
+    assert.equal(entityFor(dimension,table,'whole'),undefined,d.key+' removed display');
+    assert.equal(dimension.drops.filter(e=>e.item.typeId===child.definition).length,1,d.key);
+  }
 });

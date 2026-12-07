@@ -1,9 +1,11 @@
+import {tradeProps} from '../.build/patch-110-catalog.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {districtGroups,districtProps,deskLampKey} from '../.build/patch-100-catalog.js';
+import {transitProps,districtGroups,districtProps,deskLampKey} from '../.build/patch-100-catalog.js';
 import {districtCubes} from '../tools/patch-100-art.mjs';
+import {refresh096Block} from './patch-096-scope.mjs';
 import {modelBounds} from '../tools/detail-art.mjs';
 
 const bp='packs/FoodAndTable_BP/',rp='packs/FoodAndTable_RP/';
@@ -17,7 +19,8 @@ test('1.0.0 preserves published definitions, package identities and old render i
   assert.deepEqual([manifest.header.uuid,...manifest.modules.map(m=>m.uuid)],old[name].uuids);
   assert.equal(manifest.header.name.includes('方寸街区 · Fangcun District'),true);
   for(const [file,expected] of Object.entries(old[name].files)){
-   if(['functions/mcpe_food/build_info.mcfunction','functions/mcpe_food/tasting_new.mcfunction'].includes(file))continue;
+   if(['functions/mcpe_food/transit_equipment.mcfunction','functions/mcpe_food/build_info.mcfunction','functions/mcpe_food/tasting_new.mcfunction'].includes(file))continue;
+   if(name==='BP'&&refresh096Block(file))continue;
    assert.equal(hash(path+file),expected,file);
   }
  }
@@ -30,8 +33,8 @@ test('1.0.0 preserves published definitions, package identities and old render i
   assert.notEqual(hash(rp+file),hashBefore,file+' did not receive its promised refresh');
  }
  const newItems=readdirSync(bp+'items').filter(file=>!old.BP.files['items/'+file]).map(file=>file.slice(0,-5));
- assert.equal(newItems.length,19);
- assert.deepEqual(newItems.sort(),districtProps.map(d=>d.key).sort());
+ assert.equal(newItems.length,19+transitProps.length+tradeProps.length);
+ assert.deepEqual(newItems.sort(),[...districtProps,...transitProps,...tradeProps].map(d=>d.key).sort());
 });
 
 test('new release includes distinct groups, bounded meshes, two glass assets and one actual light source',()=>{

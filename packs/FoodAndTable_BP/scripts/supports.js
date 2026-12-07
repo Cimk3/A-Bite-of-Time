@@ -1,3 +1,4 @@
+import { tradeSupportIds } from './patch-110-catalog.js';
 import { vanillaSurfaceClasses } from './vanilla-surfaces.js';
 import { refrigeratorPartIds } from './appliance-catalog.js';
 const own = ['prep_counter', 'stove', 'oven', 'drink_counter'].map(k => `mcpe_food:${k}`).concat(refrigeratorPartIds);
@@ -7,7 +8,7 @@ export const placementSupports = [...Object.keys(vanillaSurfaceClasses).filter(k
 export function surfaceHeight(block) {
     if (!block)
         return 0;
-    if (full.has(block.typeId))
+    if (full.has(block.typeId) || tradeSupportIds.includes(block.typeId))
         return 1;
     if (vanillaSurfaceClasses[block.typeId]?.kind === 'stairs')
         return block.permutation.getAllStates()['upside_down_bit'] === true ? 1 : 0;

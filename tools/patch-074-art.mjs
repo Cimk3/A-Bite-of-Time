@@ -1,9 +1,13 @@
+import {detail106,camera106,newsDesk106,teleprompter106} from './patch-106-art.mjs';
 /** 0.7.4 original static equipment; authored +Z front, baked to local -Z. */
 import {canvas,rect,text,png} from './art.mjs';
 import {disc,pruneFaces} from './detail-art.mjs';
 import {northFacingCubes} from './patch-072-art.mjs';
 import {patch074Screens} from '../.build/patch-074-catalog.js';
 export function patch074Cubes(key){
+ return detail106(key,base106Cubes(key),[[100,64],[100,68],[100,72]]);
+}
+function base106Cubes(key){
  const a=[],p=(x,y,z,w,h,d,color=0)=>{const c={origin:[x,y,z],size:[w,h,d],color,material:'ware'};a.push(c);return c;};
  const panel=(x,y,z,w,h)=>{const c=p(x,y,z,w,h,.05,1);c.uv={south:{uv:[0,0],uv_size:[96,56],material_instance:'ware'}};};
  const badge=(x,y,z,w,h)=>{const c=p(x,y,z,w,h,.05,7);c.uv={south:{uv:[0,64],uv_size:[80,20],material_instance:'ware'}};};
@@ -26,13 +30,13 @@ export function patch074Cubes(key){
  }else if(key==='insulator_display'){
   p(-7,0,-5.5,14,.7,11,1);for(const x of[-4,0,4]){p(x-.35,.7,-.35,.7,7,.7,2);for(let y=1.4;y<7;y+=1.3)disc(a,x,y,0,1.5,1.5,.3,4,'ware',8);p(x-.7,7,-.7,1.4,.5,1.4,2);}
  }else if(key==='field_news_camera'||key==='studio_news_camera'){
-  const studio=key==='studio_news_camera';base();if(studio){p(-3,.8,-3,6,16,6,2);}else{for(const [x,z]of[[-5,-4],[5,-4],[0,5]])for(let i=0;i<5;i++){const t=1-i*.18;p(x*t-.38,.8+i*2.5,z*t-.38,.76,2.5,.76,2);}}p(-.6,.8,-.6,1.2,18,1.2,2);p(-7,19,-4.5,14,8,9,0);p(-5,21,4.55,10,5,.5,1);p(-3.7,21.7,5.06,7.4,3.6,1.8,2);p(-2.8,22.1,6.88,5.6,2.8,.12,1);p(-5.5,27,-2.8,11,2.2,5.5,2);p(-4,29,-1,8,.7,2,3);if(studio){p(-6,10,-2,12,2,4,2);p(-7,12,-4,14,2,8,1);p(5,22,-4.5,1.5,4,.08,6);}else{p(-6,27,-3,1,3,6,2);p(-6,29,-3,10,.5,.5,2);}
+  camera106(key,p);
  }else if(key==='news_microphone_stand'){
-  feet();p(-7,19,-4,14,10,8,0);p(-6.5,19.5,4.05,13,8.8,.06,3);badge(-5,23,4.13,10,3);for(const x of[-2,1.4]){p(x,29,-.3,.6,2,.6,2);p(x-.45,31,-.9,1.5,1,1.8,1);}
+  newsDesk106(p,badge);
  }else if(key==='interview_audio_set'){
   p(-7,0,-5,14,.5,10,2);p(-6,.5,-3,5,2,6,0);p(-5.5,2.5,-2.5,4,.1,5,1);for(let i=0;i<4;i++)p(-5.1+i*.9,2.65,-2,.5,.1,.7,6);p(1,.5,-1,4,1.1,2,1);p(4.6,.5,-1.4,1.6,2,2.8,0);p(1.3,1.65,-.7,2.5,.1,1.4,3);
  }else if(key==='news_teleprompter'){
-  feet();p(-6.8,19,-3.5,13.6,10,7,0);p(-6.2,19.7,3.55,12.4,8.6,.2,2);panel(-5.7,20.3,3.8,11.4,7.4);p(-7,29.1,-4,14,.6,8,1);p(-6.5,18.6,-4,13,.4,8,1);
+  feet();p(-6.8,19,-3.5,13.6,10,7,0);p(-6.2,19.7,3.55,12.4,8.6,.2,2);panel(-5.7,20.3,3.8,11.4,7.4);p(-7,29.1,-4,14,.6,8,1);p(-6.5,18.6,-4,13,.4,8,1);teleprompter106(p);
  }else if(key==='broadcast_control_desk'){
   p(-7.5,0,-6.5,15,4,13,0);p(-7.1,4,-6,14.2,1,12,2);panel(-6.6,5.1,1.6,6.3,3.5);p(-6.8,4.9,1.4,6.8,4,.2,1);for(let row=0;row<3;row++)for(let i=0;i<7;i++)p(.4+i*.85,5.03,-4+row*1.4,.55,.15,.9,(i+row)%3===0?3:1);for(let i=0;i<5;i++)p(-6+i*1.1,5.02,-4,.25,.15,3,1);
  }else if(key==='news_backdrop'){
@@ -63,6 +67,13 @@ export function patch074Texture(key){
  colors.forEach((c,i)=>{rect(im,96,64+i*4,32,4,c);rect(mer,96,64+i*4,32,4,[i===2?130:0,0,i===2?100:190,255]);});
  rect(im,0,0,96,56,[20,31,43,255]);rect(im,0,0,96,10,[42,90,134,255]);text(im,key==='news_teleprompter'?'FT NEWS':key==='broadcast_control_desk'?'FT NEWS LIVE':key==='radar_equipment'?'RADAR DISPLAY':'FT RADIO',3,2,1,[242,241,231,255]);
  if(key==='news_teleprompter'){text(im,'WELCOME TO',5,16,1,[244,244,235,255]);text(im,'FT NEWS',5,29,2,[244,244,235,255]);text(im,'TODAY',5,47,1,[176,203,218,255]);}
+ else if(key==='studio_news_camera'){
+  rect(im,0,0,96,56,[22,33,45,255]);
+  rect(im,8,8,49,40,[56,83,104,255]);
+  rect(im,14,13,37,29,[37,56,75,255]);
+  rect(im,15,27,35,1,[153,174,175,255]);rect(im,32,15,1,26,[153,174,175,255]);
+  text(im,'CAM',65,11,1,[218,228,219,255]);text(im,'01',66,25,2,[218,228,219,255]);rect(im,66,44,17,2,[182,66,60,255]);
+ }
  else if(key==='radar_equipment'){for(let i=0;i<5;i++)rect(im,14+i*14,16,1,34,[58,111,93,255]);for(let i=0;i<4;i++)rect(im,10,17+i*9,73,1,[58,111,93,255]);rect(im,48,28,3,3,[119,208,142,255]);}
  else{for(let i=0;i<3;i++){rect(im,5,15+i*11,22,7,[69,129,157,255]);rect(im,32,17+i*11,50-i*6,2,[174,205,215,255]);}}
  rect(im,0,64,80,20,[236,240,235,255]);text(im,'FT NEWS',19,70,1,[36,72,104,255]);

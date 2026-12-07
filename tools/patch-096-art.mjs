@@ -37,6 +37,12 @@ export function patch096Texture(key){
    const wave=Math.sin((x-y*1.65)*.052),hf=Math.sin((x+y)*.12),a=Math.round((wave+hf*.18)*26);
    rect(im,x,y,1,1,mac?[108+a,70+a,164+a,255]:[22+Math.round(a*.42),78+a,151+a,255]);
   }
+  if(mac){
+   for(let x=3;x<93;x++){const y=20+Math.round(7*Math.sin(x/14));rect(im,x,y,1,44-y,[72,104,128,255]);}
+  }else{
+   rect(im,7,7,82,24,[75,54,99,255]);text(im,'PLAY',13,14,1,[240,226,204,255]);
+   for(let i=0;i<3;i++)rect(im,7+28*i,34,24,7,[80+i*8,98,133,255]);
+  }
   const bezel=[21,26,42,255];
   rect(im,0,0,96,3,bezel);rect(im,0,46,96,2,bezel);
   rect(im,0,3,3,43,bezel);rect(im,93,3,3,43,bezel);

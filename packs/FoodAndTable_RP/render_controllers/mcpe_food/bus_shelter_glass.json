@@ -1,0 +1,1 @@
+{"format_version":"1.8.0","render_controllers":{"controller.render.mcpe_food.bus_shelter_glass":{"geometry":"Geometry.g756","materials":[{"*":"Material.glass"}],"textures":["Texture.f756"],"part_visibility":[{"food":true},{"ware":false}]}}}

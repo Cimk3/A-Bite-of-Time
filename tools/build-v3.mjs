@@ -1,4 +1,8 @@
-import {districtProps,districtKeys,districtGroups,districtGlassKeys,deskLampKey} from '../.build/patch-100-catalog.js';
+import {tradeGroups,tradeProps,tradeWorktopKeys} from '../.build/patch-110-catalog.js';
+import {tradeArt,tradeAtlas} from './patch-110-art.mjs';
+import {collision106ById,collisionPartId,collisionSlice} from '../.build/patch-106-collision.js';
+import {geometryVectorToWorld} from './native-world-audit.mjs';
+import {transitProps,districtProps,districtKeys,districtGroups,districtGlassKeys,deskLampKey} from '../.build/patch-100-catalog.js';
 import {districtCubes,districtTexture} from './patch-100-art.mjs';
 import {patch090Items,patch090Props,patch090Walls,placedSceneProps} from '../.build/patch-090-catalog.js';
 import {patch095Groups,patch095Items,patch095Keys} from '../.build/patch-095-catalog.js';
@@ -101,7 +105,79 @@ const legacySelections={
  microwave_oven:{"origin":[-6.62,0,-4.62],"size":[13.24,7.15,9.79]},
  digital_oscilloscope:{"origin":[-7.62,0,-6.62],"size":[15.24,11.05,13.24]},
 };
-function block(key,zh,en,{kind='table',hidden=false,visual,select}={}){const kitchen=kind==='kitchen',appliance=kind==='appliance';visual??={'minecraft:geometry':{identifier:`geometry.mcpe_food.${key}`},'minecraft:material_instances':{'*':blockMaterial(key)}};json(BP,`blocks/${key}.json`,{format_version:'1.26.20','minecraft:block':{description:{identifier:id(key),menu_category:{category:hidden?'none':'construction'},traits:{'minecraft:placement_direction':{enabled_states:['minecraft:cardinal_direction']}}},components:{...visual,'minecraft:destruction_particles':destructionParticles(),'minecraft:collision_box':kitchen||appliance?true:false,'minecraft:selection_box':kitchen||appliance?true:legacySelections[key]??select??{origin:[-6,0,-6],size:[12,12,12]},'minecraft:destructible_by_mining':{seconds_to_destroy:kitchen?1.2:.25},'minecraft:destructible_by_explosion':{explosion_resistance:kitchen?4:1},'minecraft:loot':`loot_tables/blocks/${key}.json`,...(kitchen?{'mcpe_food:kitchen':{}}:appliance?{'mcpe_food:appliance':{},'minecraft:movable':{movement_type:'immovable'},'minecraft:tick':{interval_range:[20,20],looping:true}}:{'mcpe_food:table':{},'minecraft:tick':{interval_range:[20,20],looping:true},'minecraft:placement_filter':{conditions:supportConditions}})},permutations:directions.map(([d,angle])=>({condition:`q.block_state('minecraft:cardinal_direction') == '${d}'`,components:{'minecraft:transformation':{rotation:[0,angle,0]}}}))}});sounds[id(key)]={sound:kitchen?'wood':'glass'};localize(`tile.${id(key)}.name`,zh,en);}
+// Retain published selection bounds for the 1.0.5 mesh refresh.
+const previousSelection105={
+ "ft_government_all_in_one": {
+  "origin": [
+   -6.72,
+   0,
+   -5.5200000000000005
+  ],
+  "size": [
+   13.44,
+   11.35,
+   8.440000000000001
+  ]
+ },
+ "ft_government_desktop": {
+  "origin": [
+   -7.42,
+   0,
+   -5.5200000000000005
+  ],
+  "size": [
+   14.14,
+   11.35,
+   10.64
+  ]
+ },
+ "ft_government_ultrabook_open": {
+  "origin": [
+   -6.82,
+   0,
+   -4.92
+  ],
+  "size": [
+   13.64,
+   9.65,
+   9.84
+  ]
+ }
+};
+function block(key,zh,en,{kind='table',hidden=false,visual,select}={}){const kitchen=kind==='kitchen',appliance=kind==='appliance';visual??={'minecraft:geometry':{identifier:`geometry.mcpe_food.${key}`},'minecraft:material_instances':{'*':blockMaterial(key)}};json(BP,`blocks/${key}.json`,{format_version:'1.26.20','minecraft:block':{description:{identifier:id(key),menu_category:{category:hidden?'none':'construction'},traits:{'minecraft:placement_direction':{enabled_states:['minecraft:cardinal_direction']}}},components:{...visual,'minecraft:destruction_particles':destructionParticles(),'minecraft:collision_box':kitchen||appliance?true:false,'minecraft:selection_box':previousSelection105[key]??(kitchen||appliance?true:legacySelections[key]??select??{origin:[-6,0,-6],size:[12,12,12]}),'minecraft:destructible_by_mining':{seconds_to_destroy:kitchen?1.2:.25},'minecraft:destructible_by_explosion':{explosion_resistance:kitchen?4:1},'minecraft:loot':`loot_tables/blocks/${key}.json`,...(kitchen?{'mcpe_food:kitchen':{}}:appliance?{'mcpe_food:appliance':{},'minecraft:movable':{movement_type:'immovable'},'minecraft:tick':{interval_range:[20,20],looping:true}}:{'mcpe_food:table':{},'minecraft:tick':{interval_range:[20,20],looping:true},'minecraft:placement_filter':{conditions:supportConditions}})},permutations:directions.map(([d,angle])=>({condition:`q.block_state('minecraft:cardinal_direction') == '${d}'`,components:{'minecraft:transformation':{rotation:[0,angle,0]}}}))}});sounds[id(key)]={sound:kitchen?'wood':'glass'};localize(`tile.${id(key)}.name`,zh,en);}
+// Author collision in geometry space, then rotate the AABB into block coordinates.
+function collisionBox106([x,y,z,w,h,d],angle){
+ const points=[[x,y,z],[x+w,y+h,z+d]].map(p=>geometryVectorToWorld(p,angle));
+ const round=value=>+value.toFixed(5);
+ return {origin:points[0].map((v,i)=>round(Math.min(v,points[1][i]))),size:points[0].map((v,i)=>round(Math.abs(v-points[1][i])))};
+}
+let collision106Blocks=0;
+for(const [definition,bounds] of collision106ById)for(const height of [1,.5])for(let level=0;level<2;level++){
+ const slice=collisionSlice(bounds,height,level);
+ if(!slice)continue;
+ const identifier=collisionPartId(definition,height,level),key=identifier.slice('mcpe_food:'.length);
+ json(BP,'blocks/'+key+'.json',{format_version:'1.26.20','minecraft:block':{
+  description:{identifier,menu_category:{category:'none'},traits:{'minecraft:placement_direction':{enabled_states:['minecraft:cardinal_direction']}}},
+  components:{
+   'minecraft:geometry':{identifier:'geometry.mcpe_food.teaching_lectern',bone_visibility:{root:false}},
+   'minecraft:material_instances':{'*':blockMaterial('scenario_teaching_lectern'),ware:blockMaterial('scenario_teaching_lectern')},
+   'minecraft:destruction_particles':destructionParticles(),
+   'minecraft:light_dampening':0,
+   'minecraft:collision_box':collisionBox106(slice,0),
+   'minecraft:selection_box':collisionBox106(slice,0),
+   'minecraft:movable':{movement_type:'immovable'},
+   'minecraft:destructible_by_mining':{seconds_to_destroy:.25},
+   'minecraft:destructible_by_explosion':false,
+   'minecraft:loot':'loot_tables/blocks/'+key+'.json',
+  },
+  permutations:directions.map(([facing,angle])=>({condition:"q.block_state('minecraft:cardinal_direction') == '"+facing+"'",components:{
+   'minecraft:collision_box':collisionBox106(slice,angle),
+   'minecraft:selection_box':collisionBox106(slice,angle),
+  }})),
+ }});
+ localize('tile.'+identifier+'.name','摆件碰撞部件','Decoration Collision Part');
+ loot(key,[]);collision106Blocks++;
+}
 const placeable=(key,zh,en)=>{const ware=vessels.some(v=>v.key===key)||cutlery.some(c=>c.key===key)||key===tray.key;item(key,zh,en,{'minecraft:block_placer':{block:id(key),replace_block_item:true}},ware?'items':'construction',ware?'mcpe_food:group_tableware':undefined);if(ware){const file=path.join(BP,`blocks/${key}.json`),b=JSON.parse(readFileSync(file,'utf8'));b['minecraft:block'].description.menu_category={category:'none'};write(BP,`blocks/${key}.json`,JSON.stringify(b,null,2)+'\n');}};
 function prepareModel(key,cubes,slots){const maps=Object.fromEntries(Object.entries(slots).map(([slot,key])=>[slot,textures.get(key)]));const current=placedSceneProps.find(d=>d.key===key);const view=current?{front:current.placementFront!==180,alphaBlend:districtGlassKeys.has(key)}:[...patch074Props,...patch080Props,...patch082Props,...patch085Props].some(d=>d.key===key)?{front:true}:{};icon(key,renderDetail(cubes,maps,128,128,view));artRecords.set(key,{cubes,textures:maps});}
 for(const vessel of vessels)highTexture(`ware_${vessel.key}`,textureSpec(vessel.key,'ware'));
@@ -138,6 +214,71 @@ function authoredTexture(key,painted,folder){
  json(RP,`${texturePath('blocks',key)}.texture_set.json`,blockTextureSet(key));terrain[textureKey(key)]={textures:texturePath('blocks',key)};
 }
 
+let tradeBlocks=0,tradeCubes=0;
+const tradeMer='trade110_mer';
+const tradeFinish=tradeAtlas(0).mer;
+write(RP,`textures/blocks/mcpe_food/${tradeMer}.png`,tradeFinish);
+const tradeTextureKeys=tradeGroups.map(([group],theme)=>{
+ const key='trade110_'+group,painted=tradeAtlas(theme);
+ if(!painted.mer.equals(tradeFinish))throw Error('Trade atlas MER data mismatch');
+ textures.set(key,painted);
+ write(root,`assets/patch-110/${group}.png`,painted.png);
+ write(RP,`${texturePath('blocks',key)}.png`,painted.png);
+ const set=blockTextureSet(key);
+ set['minecraft:texture_set'].metalness_emissive_roughness=tradeMer;
+ json(RP,`${texturePath('blocks',key)}.texture_set.json`,set);
+ terrain[textureKey(key)]={textures:texturePath('blocks',key)};
+ return key;
+});
+function tradeCollision(parts){
+ return parts.map(({origin:[x,y,z],size:[w,h,d]})=>({
+  origin:[-x-w,y,z].map(v=>+v.toFixed(5)),size:[w,h,d].map(v=>+v.toFixed(5)),
+ }));
+}
+// The native block stays registered and selectable while the complete model is displayed once.
+const hiddenPartMesh=[{origin:[-.5,0,-.5],size:[1,1,1],material:'ware',uv:
+ Object.fromEntries(['north','south','east','west','up','down'].map(face=>[face,{uv:[100,0],uv_size:[1,1],material_instance:'ware'}]))}];
+for(const d of tradeProps){
+ const {cubes,solids}=tradeArt(d.key);
+ if(cubes.length>256)throw Error(d.key+' exceeds model budget');
+ for(const box of cubes){
+  const [w,depth,h]=d.size;
+  if(box.origin.some((v,i)=>v<[-8*w,0,-8*depth][i]-.00001||v+box.size[i]>[8*w,h*16,8*depth][i]+.00001))throw Error(d.key+' mesh outside footprint');
+ }
+ tradeCubes+=cubes.length;
+ const slots={ware:tradeTextureKeys[d.theme]};
+ icon(d.key,renderDetail(cubes,{ware:textures.get(slots.ware)},128,128,{front:true}));
+ const colliders=split090(solids,d.size);
+ const parts=split090(cubes,d.size);
+ for(const [index,mesh] of parts.entries()){
+  const key=d.key+'_part_'+index,boxes=tradeCollision(colliders[index]);
+  if(!mesh.length||!boxes.length)throw Error('Invalid trade mesh or collision '+key);
+  // Use the same single-box registration form as the native 1.0.6 parts.
+  // A usable tabletop gets its complete top plate; open props use an inset solid.
+  const volume=box=>box.size.reduce((a,b)=>a*b,1);
+  const collision=d.mount==='top'?boxes.find(box=>box.size[0]===16&&box.size[2]===16&&box.origin[1]+box.size[1]===16):
+   boxes.reduce((largest,box)=>volume(box)>volume(largest)?box:largest);
+  if(!collision)throw Error('Missing flush trade support '+key);
+  const bounds=nativeBlockBoxes(mesh).selection;
+  const selectionBox={origin:[-bounds.origin[0]-bounds.size[0],...bounds.origin.slice(1)],size:bounds.size};
+  const whole=tradeWorktopKeys.has(d.key);
+  const visual=highModel(key,whole?hiddenPartMesh:mesh,slots);
+  if(whole)visual['minecraft:geometry'].bone_visibility={root:false};
+  json(BP,'blocks/'+key+'.json',{format_version:'1.26.20','minecraft:block':{
+   description:{identifier:id(key),menu_category:{category:'none'},traits:{'minecraft:placement_direction':{enabled_states:['minecraft:cardinal_direction']}}},
+   components:{...visual,'minecraft:destruction_particles':destructionParticles(),
+    'minecraft:collision_box':collision,'minecraft:selection_box':selectionBox,
+    'minecraft:movable':{movement_type:'immovable'},
+    'minecraft:destructible_by_mining':{seconds_to_destroy:.25},
+    'minecraft:loot':'loot_tables/blocks/'+key+'.json'},
+   permutations:directions.map(([direction,angle])=>({condition:`q.block_state('minecraft:cardinal_direction') == '${direction}'`,components:{'minecraft:transformation':{rotation:[0,angle,0]}}})),
+  }});
+  localize('tile.'+id(key)+'.name',d.zh,d.en);
+  loot(key,[]);tradeBlocks++;
+ }
+ item(d.key,d.zh,d.en,{},'items','mcpe_food:group_'+d.group);
+}
+
 for(const d of placedSceneProps){
  const release=districtKeys.has(d.key)?'100':postOfficeKeys.has(d.key)?'099':patch097PropKeys.has(d.key)?'097':patch095Keys.has(d.key)?'095':'090',texture='patch'+release+'_'+d.key;
  const art={'100':[districtCubes,districtTexture],'099':[postalCubes,postalTexture],'097':[patch097Cubes,patch097Texture],'095':[patch095Cubes,patch095Texture],'090':[patch090Cubes,patch090Texture]}[release];
@@ -158,7 +299,7 @@ for(const d of placedSceneProps){
    // A valid closed cube hidden by bone visibility avoids the empty-mesh fallback.
    // Appearance is one existing full entity model; collision still uses cs.
    const helper=wholeSceneKeys.has(d.key);
-   const visual=highModel(key,helper?[{origin:[-.5,0,-.5],size:[1,1,1],material:'ware',uv:Object.fromEntries(['north','south','east','west','up','down'].map(f=>[f,{uv:[100,0],uv_size:[1,1],material_instance:'ware'}]))}]:cs,slots);
+   const visual=highModel(key,helper?hiddenPartMesh:cs,slots);
    if(helper)visual['minecraft:geometry'].bone_visibility={root:false};
    if(glass096Keys.has(d.key))for(const [name,mat] of Object.entries(visual['minecraft:material_instances']))if(name==='food')mat.render_method='blend';
    const boxes=nativeBlockBoxes(cs,{table:d.key==='cafe_booth'&&index%3===1});
@@ -288,8 +429,8 @@ creativeGroups.push({group_identifier:{name:'mcpe_food:group_'+postOfficeGroup,i
 
 const giveFunction=(name,keys)=>write(BP,`functions/mcpe_food/${name}.mcfunction`,keys.map(key=>`give @s ${id(key)} 4`).join('\n')+'\n');
 giveFunction(postOfficeGroup,postOfficeProps.map(d=>d.key));
-for(const [key,zh,en] of districtGroups){
- const items=districtProps.filter(d=>d.group===key).map(d=>d.key);
+for(const [key,zh,en] of [...districtGroups,...tradeGroups]){
+ const items=[...districtProps,...tradeProps].filter(d=>d.group===key).map(d=>d.key);
  localize('mcpe_food:group_'+key,zh,en);
  creativeGroups.push({group_identifier:{name:'mcpe_food:group_'+key,icon:id(items[0])},items:items.map(id)});
  giveFunction(key,items);
@@ -302,7 +443,7 @@ for(const group of ['park','cafe','finance','police_station'])giveFunction(group
 giveFunction('starter',[...stations,...vessels,...cutlery,tray,...paperCups].map(v=>v.key).concat(['peacock_platter','takoyaki','premium_red_wine','premium_red_wine_bottle','copper_hotpot_broth']));giveFunction('creative_ingredients',materials.filter(m=>m.creativeOnly).map(m=>m.key));
 for(const category of Object.keys(legacyCategories)){const keys=previousDishes.filter(f=>f.legacyCategory===category).map(f=>f.key);if(category==='hotpot')keys.push(...hotpots.map(p=>p.key));if(keys.length)giveFunction(`tasting_${category}`,keys);}
 for(const category of Object.keys(categories))giveFunction(`tasting_all_${category}`,[...dishes.filter(f=>f.category===category&&!patch097FoodKeys.has(f.key)),...(category==='drink'?[...bottleProps,...paperCups]:[]),...(category==='chinese'?patch073Props.filter(d=>d.group==='chinese'):[]),...dishes.filter(f=>f.category===category&&patch097FoodKeys.has(f.key))].map(f=>f.key));
-giveFunction('restaurant_accessories',restaurantAccessories.map(d=>d.key));giveFunction('office_stationery',[...officeStationery,...patch072Props.filter(d=>d.group==='office_stationery')].map(d=>d.key));giveFunction('home_decor',homeDecor.map(d=>d.key));giveFunction('tasting_new',districtProps.map(d=>d.key));giveFunction('medical_equipment',[...scenarioGroups.find(g=>g.key==='medical_equipment').items,...patch071Props.filter(d=>d.group==='medical_equipment'),...patch082Props.filter(d=>d.group==='medical_equipment'),...patch085Props,...patch097Props.filter(d=>d.group==='medical_equipment')].map(d=>d.key));giveFunction('laboratory_equipment',laboratoryKeys);giveFunction('government_equipment',governmentKeys);giveFunction('electronics',[...electronics,...refrigerators,...patch071Props.filter(d=>d.group==='electronics'),...patch072Props.filter(d=>d.group==='electronics'),...patch073Props.filter(d=>d.group==='electronics'),...patch080Props.filter(d=>d.group==='electronics'),...patch097Props.filter(d=>d.group==='electronics')].map(d=>d.key));
+giveFunction('bus_stop',transitProps.map(d=>d.key));giveFunction('restaurant_accessories',restaurantAccessories.map(d=>d.key));giveFunction('office_stationery',[...officeStationery,...patch072Props.filter(d=>d.group==='office_stationery')].map(d=>d.key));giveFunction('home_decor',homeDecor.map(d=>d.key));giveFunction('tasting_new',districtProps.map(d=>d.key));giveFunction('medical_equipment',[...scenarioGroups.find(g=>g.key==='medical_equipment').items,...patch071Props.filter(d=>d.group==='medical_equipment'),...patch082Props.filter(d=>d.group==='medical_equipment'),...patch085Props,...patch097Props.filter(d=>d.group==='medical_equipment')].map(d=>d.key));giveFunction('laboratory_equipment',laboratoryKeys);giveFunction('government_equipment',governmentKeys);giveFunction('electronics',[...electronics,...refrigerators,...patch071Props.filter(d=>d.group==='electronics'),...patch072Props.filter(d=>d.group==='electronics'),...patch073Props.filter(d=>d.group==='electronics'),...patch080Props.filter(d=>d.group==='electronics'),...patch097Props.filter(d=>d.group==='electronics')].map(d=>d.key));
 for(const g of scenarioGroups.filter(g=>g.key!=='medical_equipment'))giveFunction(g.key,[...g.items,...patch071Props.filter(d=>d.group===g.key),...patch082Props.filter(d=>d.group===g.key),...(g.key==='home_appliances'?refrigerators:[])].map(d=>d.key));giveFunction('digital_ad_screens',digitalScreens.map(d=>d.key));
 for(const g of patch074Groups)giveFunction(g.key,[...g.items,...patch082Props.filter(d=>d.group===g.key)].map(d=>d.key));
 for(const g of patch072Groups)giveFunction(g.key,g.items.map(d=>d.key));giveFunction('clothing_store',[...patch072Groups[0].items,...clothingItems].map(d=>d.key));
@@ -367,7 +508,7 @@ for(const base of [BP,RP])write(base,'pack_icon.png',png(256,256,cover.data));
 const lines=[`# ${version} 菜品与器皿索引`,'',`${foods.length} 种可食成品，${displays.length} 种不可食展示配菜，${hotpots.length} 款静态铜锅，${vessels.length+cutlery.length+2} 种餐具，${bottleProps.length} 款酒瓶摆件。新增内容通过创造物品栏或分组试用命令获取。`,'', '| 分类 | 可食成品数 |', '|---|---|', ...Object.entries(categories).map(([key,names])=>`| ${names[0]} | ${foods.filter(f=>f.category===key).length} |`) ,'','## 菜品与展示配菜','','同类别碗盘通用；表中标注的是默认器皿。蛋挞沿用 `mcpe_food:egg_tart`。','','| 类型 | 分类 | 中文名 | ID | 默认器皿 |','|---|---|---|---|---|'];for(const f of [...dishes].sort((a,b)=>Object.keys(categories).indexOf(a.category)-Object.keys(categories).indexOf(b.category)))lines.push(`| ${f.edible?'可食':'展示'} | ${categories[f.category][0]} | ${f.zh} | \`${id(f.key)}\` | ${vessels.find(v=>v.key===f.vessel).zh} |`);lines.push('','## 餐具','','| 名称 | ID | 类别 |','|---|---|---|');for(const v of vessels)lines.push(`| ${v.zh} | \`${id(v.key)}\` | ${v.family} |`);for(const c of cutlery)lines.push(`| ${c.zh} | \`${id(c.key)}\` | 装饰 |`);lines.push(`| ${tray.zh} | ${id(tray.key)} | 三盘托盘 |`,`| ${teaTray.zh} | ${id(teaTray.key)} | 静态茶具套装 |`);lines.push('', '## 酒瓶摆件', '', '| 名称 | ID |', '|---|---|'); for(const p of bottleProps)lines.push(`| ${p.zh} | ${id(p.key)} |`); lines.push('','## 原有制作配方（保持不变）','','| 菜品/备料 | 厨具 | 材料 | 产量 |','|---|---|---|---|');for(const r of recipes)lines.push(`| ${r.zh} | ${stations.find(s=>s.key===r.station).zh} | ${r.inputs.map(i=>`${label(i.item)} ×${i.count}${i.returns?'（返还'+label(i.returns)+'）':''}`).join('、')} | ${r.output} |`);lines.push('','## 品牌纸杯摆件','','| 名称 | ID |','|---|---|');for(const p of paperCups)lines.push(`| ${p.zh} | ${id(p.key)} |`);lines.push('','## 广告画','','每幅支持三档尺寸，完整尺寸与操作见ADVERTISEMENTS.md。','','| 名称 | ID | 比例 |','|---|---|---|');for(const a of advertisements)lines.push(`| ${a.zh} | ${id(a.key)} | ${a.aspect} |`);lines.push('','## 支撑表面','','另支持原版上半砖、下半砖和双层半砖；低位桌面展示贴合下半砖。广告画只使用完整背墙。','','## 完整支撑方块','',supportBlocks.map(b=>`\`${b}\``).join('、'));lines.push('','## 电子设备','',`${electronics.length+refrigerators.length}款静态摆件；笔记本开合为独立物品，冰箱高度为1或2格。`,'','| 名称 | ID | 姿态 |','|---|---|---|');for(const d of [...electronics,...refrigerators.map(r=>({...r,pose:r.shape}))])lines.push(`| ${d.zh} | ${id(d.key)} | ${d.pose} |`);write(root,'docs/CATALOG.md',lines.join('\n')+'\n');
 patchPreviews(root,artRecords,electronics);
 json(root,'model-report.json',{version,models:modelRecords,entityModels:displayBuild.entityModels,iconSizes:Object.fromEntries(Object.entries(icons).map(([k,e])=>[k,readFileSync(path.join(RP,e.textures+'.png')).readUInt32BE(16)]))});
-json(root,'build-report.json',{version,foods:foods.length,displayDishes:displays.length,hotpots:hotpots.length,bottleProps:bottleProps.length,categories:Object.fromEntries(Object.keys(categories).map(key=>[key,foods.filter(f=>f.category===key).length])),tableware:vessels.length+cutlery.length+2,advertisements:advertisements.length,advertisementSizes:advertisements.length*3,paperCups:paperCups.length,officeStationery:creativeGroups.find(g=>g.group_identifier.name==='mcpe_food:group_office_stationery').items.length,legacyOfficeStationery:officeStationery.length,homeDecor:homeDecor.length,restaurantAccessories:restaurantAccessories.length,electronics:patch080Props.filter(d=>d.group==='electronics').length+patch073Props.filter(d=>d.group==='electronics').length+electronics.length+refrigerators.length+patch071Props.filter(d=>d.group==='electronics').length+patch072Props.filter(d=>d.group==='electronics').length,legacyElectronics:electronics.length+refrigerators.length,refrigerators:refrigerators.length,refrigeratorParts:refrigerators.reduce((n,r)=>n+r.height,0),surfaceClasses:Object.fromEntries(['full','slab','stairs','excluded'].map(k=>[k,Object.values(vanillaSurfaceClasses).filter(v=>v.kind===k).length])),entityGeometryCount:displayBuild.entityModels.length,stations:stations.length,crops:crops.length,menuRecipes:recipes.length,servingVariants:servings.length,geometryCount:modelRecords.length+displayBuild.entityModels.length,blockGeometryCount:modelRecords.length,scenarioProps:scenarioProps.length,patch071Props:patch071Props.length,patch072Props:patch072Props.length,patch073Props:patch073Props.length,governmentEquipment:governmentKeys.length,clothingItems:clothingItems.length,patch074Props:patch074Props.length,patch080Props:patch080Props.length,laboratoryEquipment:laboratoryKeys.length,patch082Props:patch082Props.length,patch085Props:patch085Props.length,patch090Items:patch090Items.length,patch090Blocks:readdirSync(path.join(BP,'blocks')).filter(f=>patch090Props.some(d=>f===d.key+'.json'||f.startsWith(d.key+'_part_'))).length,patch095Items:patch095Items.length,patch097Blocks:readdirSync(path.join(BP,'blocks')).filter(f=>patch097Props.some(d=>f===d.key+'.json'||f.startsWith(d.key+'_part_'))).length,patch095Blocks:readdirSync(path.join(BP,'blocks')).filter(f=>patch095Items.some(d=>f===d.key+'.json'||f.startsWith(d.key+'_part_'))).length,postOfficeBlocks:readdirSync(path.join(BP,"blocks")).filter(file=>postOfficeProps.some(d=>file===d.key+".json"||file.startsWith(d.key+"_part_"))).length,districtBlocks:districtProps.reduce((sum,d)=>sum+(d.kind==='solid'?d.size.reduce((a,b)=>a*b):1),0),newCreativeItems:districtProps.length,clothingDisplayDefinitions:clothingVisuals.length,electronicsGroupItems:creativeGroups.find(g=>g.group_identifier.name==='mcpe_food:group_electronics').items.length,officeStationeryCommandItems:officeStationery.length+patch072Props.filter(d=>d.group==='office_stationery').length,infoScreens:infoScreens.length,trialBuild:BUILD_ID,electronicsCommandItems:patch080Props.filter(d=>d.group==='electronics').length+patch073Props.filter(d=>d.group==='electronics').length+electronics.length+refrigerators.length+patch071Props.filter(d=>d.group==='electronics').length+patch072Props.filter(d=>d.group==='electronics').length,aiWorkDevices:scenarioGroups.find(g=>g.key==='ai_work_devices').items.length+patch071Props.filter(d=>d.group==='ai_work_devices').length,digitalScreens:digitalScreens.length,pbrTextureSets:Object.keys(terrain).length+Object.keys(icons).length+displayBuild.entityTextureSets,highDetailModels:modelRecords.filter(m=>m.resolution===128).length,maxDetailCubes:Math.max(...modelRecords.filter(m=>m.resolution===128).map(m=>m.cubes)),customDestructionParticles:0,staticStatus:'pending',gameStatus:'NOT TESTED — Windows / Android / multiplayer / Vibrant Visuals'});
+json(root,'build-report.json',{version,foods:foods.length,displayDishes:displays.length,hotpots:hotpots.length,bottleProps:bottleProps.length,categories:Object.fromEntries(Object.keys(categories).map(key=>[key,foods.filter(f=>f.category===key).length])),tableware:vessels.length+cutlery.length+2,advertisements:advertisements.length,advertisementSizes:advertisements.length*3,paperCups:paperCups.length,officeStationery:creativeGroups.find(g=>g.group_identifier.name==='mcpe_food:group_office_stationery').items.length,legacyOfficeStationery:officeStationery.length,homeDecor:homeDecor.length,restaurantAccessories:restaurantAccessories.length,electronics:patch080Props.filter(d=>d.group==='electronics').length+patch073Props.filter(d=>d.group==='electronics').length+electronics.length+refrigerators.length+patch071Props.filter(d=>d.group==='electronics').length+patch072Props.filter(d=>d.group==='electronics').length,legacyElectronics:electronics.length+refrigerators.length,refrigerators:refrigerators.length,refrigeratorParts:refrigerators.reduce((n,r)=>n+r.height,0),surfaceClasses:Object.fromEntries(['full','slab','stairs','excluded'].map(k=>[k,Object.values(vanillaSurfaceClasses).filter(v=>v.kind===k).length])),entityGeometryCount:displayBuild.entityModels.length,stations:stations.length,crops:crops.length,menuRecipes:recipes.length,servingVariants:servings.length,geometryCount:modelRecords.length+displayBuild.entityModels.length,blockGeometryCount:modelRecords.length,scenarioProps:scenarioProps.length,patch071Props:patch071Props.length,patch072Props:patch072Props.length,patch073Props:patch073Props.length,governmentEquipment:governmentKeys.length,clothingItems:clothingItems.length,patch074Props:patch074Props.length,patch080Props:patch080Props.length,laboratoryEquipment:laboratoryKeys.length,patch082Props:patch082Props.length,patch085Props:patch085Props.length,patch090Items:patch090Items.length,patch090Blocks:readdirSync(path.join(BP,'blocks')).filter(f=>patch090Props.some(d=>f===d.key+'.json'||f.startsWith(d.key+'_part_'))).length,patch095Items:patch095Items.length,patch097Blocks:readdirSync(path.join(BP,'blocks')).filter(f=>patch097Props.some(d=>f===d.key+'.json'||f.startsWith(d.key+'_part_'))).length,patch095Blocks:readdirSync(path.join(BP,'blocks')).filter(f=>patch095Items.some(d=>f===d.key+'.json'||f.startsWith(d.key+'_part_'))).length,postOfficeBlocks:readdirSync(path.join(BP,"blocks")).filter(file=>postOfficeProps.some(d=>file===d.key+".json"||file.startsWith(d.key+"_part_"))).length,collision106Blocks,tradeBlocks,tradeCubes,tradeAtlases:tradeTextureKeys.length,tradeWorldDisplayEntities:tradeWorktopKeys.size,districtBlocks:[...districtProps,...transitProps].reduce((sum,d)=>sum+(d.kind==='solid'?d.size.reduce((a,b)=>a*Math.ceil(b),1):1),0),newCreativeItems:tradeProps.length,clothingDisplayDefinitions:clothingVisuals.length,electronicsGroupItems:creativeGroups.find(g=>g.group_identifier.name==='mcpe_food:group_electronics').items.length,officeStationeryCommandItems:officeStationery.length+patch072Props.filter(d=>d.group==='office_stationery').length,infoScreens:infoScreens.length,trialBuild:BUILD_ID,electronicsCommandItems:patch080Props.filter(d=>d.group==='electronics').length+patch073Props.filter(d=>d.group==='electronics').length+electronics.length+refrigerators.length+patch071Props.filter(d=>d.group==='electronics').length+patch072Props.filter(d=>d.group==='electronics').length,aiWorkDevices:scenarioGroups.find(g=>g.key==='ai_work_devices').items.length+patch071Props.filter(d=>d.group==='ai_work_devices').length,digitalScreens:digitalScreens.length,pbrTextureSets:Object.keys(terrain).length+Object.keys(icons).length+displayBuild.entityTextureSets,highDetailModels:modelRecords.filter(m=>m.resolution===128).length,maxDetailCubes:Math.max(...modelRecords.filter(m=>m.resolution===128).map(m=>m.cubes)),customDestructionParticles:0,staticStatus:'pending',gameStatus:'NOT TESTED — Windows / Android / multiplayer / Vibrant Visuals'});
 console.log(`Generated ${foods.length} edible dishes, ${displays.length} display dishes, ${hotpots.length} hotpots, ${vessels.length+cutlery.length+2} tableware, ${servings.length} serving variants.`);console.log('128px UV previews: previews/menu.png, tableware.png, hotpot.png, details.png');
 
 await import('./service-previews.mjs');
@@ -409,16 +550,18 @@ sheet(patch090Props.map(d=>d.key),4,'0.9.0 REAR','patch_090_rear.png',260,{});
 await import('./patch-091-previews.mjs');
 if(version==='0.9.2')await import('./patch-092-review.mjs');
 if(version==='0.9.3')await import('./patch-093-review.mjs');
-if(['0.9.5','0.9.6','0.9.7','0.9.8','0.9.9','1.0.0','1.0.1'].includes(version)){
+if(['0.9.5','0.9.6','0.9.7','0.9.8','0.9.9','1.0.0','1.0.1','1.0.5','1.0.6','1.1.0','1.1.1'].includes(version)){
  write(root,'docs/CATALOG.md',readFileSync(path.join(root,'docs/CATALOG.md'),'utf8')+'\n## 0.9.5 新品\n\n'+patch095Groups.map(([key,zh])=>'### '+zh+'\n\n'+patch095Items.filter(d=>d.group===key).map(d=>'- '+d.zh+' / '+id(d.key)+' / '+d.size.join('×')).join('\n')).join('\n\n')+'\n');
  if(version==='0.9.5')await import('./patch-095-review.mjs');
  if(version==='0.9.6')await import('./patch-096-review.mjs');
 }
-if(['0.9.7','0.9.8','0.9.9','1.0.0','1.0.1'].includes(version)){
+if(['0.9.7','0.9.8','0.9.9','1.0.0','1.0.1','1.0.5','1.0.6','1.1.0','1.1.1'].includes(version)){
  write(root,'docs/CATALOG.md',readFileSync(path.join(root,'docs/CATALOG.md'),'utf8')+'\n## 0.9.7 新品\n\n'+patch097Items.map(d=>'- '+d.zh+' / '+id(d.key)).join('\n')+'\n');
  if(['0.9.7','0.9.8'].includes(version))await import('./patch-097-review.mjs');
 }
-write(root,'docs/CATALOG.md',readFileSync(path.join(root,'docs/CATALOG.md'),'utf8')+'\n## 0.9.9 社区邮局\n\n'+postOfficeProps.map(d=>'- '+d.zh+' / '+id(d.key)+' / '+d.size.join('×')).join('\n')+'\n\n## 1.0.0 方寸街区\n\n'+districtProps.map(d=>'- '+d.zh+' / '+id(d.key)+' / '+d.size.join('×')).join('\n')+'\n');
+write(root,'docs/CATALOG.md',readFileSync(path.join(root,'docs/CATALOG.md'),'utf8')+'\n## 0.9.9 社区邮局\n\n'+postOfficeProps.map(d=>'- '+d.zh+' / '+id(d.key)+' / '+d.size.join('×')).join('\n')+'\n\n## 1.0.0 方寸街区\n\n'+districtProps.map(d=>'- '+d.zh+' / '+id(d.key)+' / '+d.size.join('×')).join('\n')+'\n\n## 1.0.5 交通站务\n\n'+transitProps.map(d=>'- '+d.zh+' / '+id(d.key)+' / '+d.size.join('×')).join('\n')+'\n');
 await import('./patch-099-review.mjs');
 await import('./patch-100-review.mjs');
 const {optimizeRelease}=await import('./optimize-release.mjs');optimizeRelease();
+
+write(root,'docs/CATALOG.md',readFileSync(path.join(root,'docs/CATALOG.md'),'utf8')+'\n## 1.1.0 消防救援、洗衣店与维修店\n\n'+tradeProps.map(d=>'- '+d.zh+' / '+id(d.key)+' / '+d.size.join('×')).join('\n')+'\n');

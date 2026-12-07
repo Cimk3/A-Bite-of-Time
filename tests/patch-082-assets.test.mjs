@@ -1,4 +1,4 @@
-import {districtProps} from '../.build/patch-100-catalog.js';
+import {transitProps,districtProps} from '../.build/patch-100-catalog.js';
 import {refresh096Block,refresh096Visual} from './patch-096-scope.mjs';
 import {patch097Props,patch097Foods,gymAd} from '../.build/patch-097-catalog.js';
 import {patch095Props,patch095Walls} from '../.build/patch-095-catalog.js';
@@ -48,7 +48,7 @@ test('old models, textures, definitions, recipes and loot are byte identical to 
   const hashes=read('tests/fixtures/v0.8.1-resources.json');
   assert.equal(Object.keys(hashes).length,5717);
   for(const [path,expected] of Object.entries(hashes)) {
-   if(refresh096Visual(path)||(path.includes('FoodAndTable_BP/')&&refresh096Block(path)))continue;
+   if(path.endsWith("/animations/mcpe_food/poster_size.animation.json")||refresh096Visual(path)||(path.includes('FoodAndTable_BP/')&&refresh096Block(path)))continue;
     assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'),expected,path);
   }
   assert.deepEqual(readdirSync(bp+'/recipes').sort(),Object.keys(old.crafting).sort());
@@ -57,6 +57,7 @@ test('old models, textures, definitions, recipes and loot are byte identical to 
 test('creative groups and give commands append the approved content to their old prefixes',()=>{
   const groups=read(bp+'/item_catalog/crafting_item_catalog.json')['minecraft:crafting_items_catalog'].categories[0].groups;
   const additions={
+    'transit_equipment.mcfunction':transitProps,
     'medical_equipment.mcfunction':[...patch082Props,...patch085Props,...patch097Props].filter(d=>d.group==='medical_equipment'),
     'electronics.mcfunction':patch097Props.filter(d=>d.group==='electronics'),
     'tasting_all_chinese.mcfunction':patch097Foods,

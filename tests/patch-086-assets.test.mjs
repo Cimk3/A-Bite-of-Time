@@ -1,3 +1,5 @@
+import {refined106Keys} from '../tools/patch-106-art.mjs';
+import {execFileSync} from 'node:child_process';
 import {addedDefinitions} from './patch-090-expectations.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,6 +14,15 @@ const read=path=>JSON.parse(readFileSync(path,'utf8'));
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const baseline=read('tests/fixtures/v0.8.5-candidate.json');
 const priorCommands={...read('tests/fixtures/v0.8.6-commands.json'),...read('tests/fixtures/v0.9.5-content.json').oldBlocks};
+for(const key of [...refined106Keys].filter(k=>!k.endsWith('_wall')).concat(['silver_laptop_open','gaming_laptop_open','thinkpad_open','macbook_open','thinkbook16_plus_open'])){
+ const file='blocks/'+key+'.json';
+ const previous=execFileSync('git',['show','v1.0.1:'+bp+'/'+file]);
+ const original=JSON.parse(previous),current=read(bp+'/'+file);
+ delete original['minecraft:block'].components['minecraft:selection_box'];
+ delete current['minecraft:block'].components['minecraft:selection_box'];
+ assert.deepEqual(current,original,file);
+ priorCommands[file]??=previous;
+}
 const repaired=[
   'icu_bed','icu_large_patient_monitor','icu_six_channel_syringe_pump',
   'auramed_ecmo','auramed_ventilator','auramed_crrt',
@@ -25,8 +36,8 @@ test('0.8.6 preserves 0.8.5 definitions, UUIDs and surface display order',()=>{
     readdirSync(`${bp}/${folder}`,{recursive:true,withFileTypes:true})
       .filter(entry=>entry.isFile())
       .map(entry=>`${entry.parentPath}/${entry.name}`.split(String.fromCharCode(92)).join('/').slice(bp.length+1))
-  ).filter(path=>!addedDefinitions.some(d=>path==='items/'+d.key+'.json'||path==='blocks/'+d.key+'.json'||path==='loot_tables/blocks/'+d.key+'.json')&&!['functions/mcpe_food/park.mcfunction','functions/mcpe_food/cafe.mcfunction','functions/mcpe_food/finance.mcfunction','functions/mcpe_food/police_station.mcfunction','functions/mcpe_food/cinema.mcfunction','functions/mcpe_food/music_studio.mcfunction','functions/mcpe_food/gym.mcfunction','functions/mcpe_food/post_office.mcfunction'].includes(path))
-   .filter(path=>!path.startsWith('functions/mcpe_food/district_')&&path!=='functions/mcpe_food/build_info.mcfunction'&&!Object.hasOwn(baseline.repairedBlockDefinitions,path)).sort();
+  ).filter(path=>!addedDefinitions.some(d=>path==='items/'+d.key+'.json'||path==='blocks/'+d.key+'.json'||path==='loot_tables/blocks/'+d.key+'.json')&&!['functions/mcpe_food/park.mcfunction','functions/mcpe_food/cafe.mcfunction','functions/mcpe_food/finance.mcfunction','functions/mcpe_food/police_station.mcfunction','functions/mcpe_food/cinema.mcfunction','functions/mcpe_food/music_studio.mcfunction','functions/mcpe_food/gym.mcfunction','functions/mcpe_food/post_office.mcfunction','functions/mcpe_food/bus_stop.mcfunction'].includes(path))
+   .filter(path=>!path.startsWith('functions/mcpe_food/district_')&&!/^functions\/mcpe_food\/(fire_rescue|laundry_shop|repair_shop)\.mcfunction$/.test(path)&&path!=='functions/mcpe_food/build_info.mcfunction'&&!Object.hasOwn(baseline.repairedBlockDefinitions,path)).sort();
   assert.equal(files.length,baseline.behaviorDefinitionCount);
   assert.equal(hash(files.map(path=>`${path}:${hash(Object.hasOwn(priorCommands,path)?priorCommands[path]:readFileSync(`${bp}/${path}`))}\n`).join('')),baseline.behaviorDefinitionDigest);
   for(const [path,expected] of Object.entries(baseline.repairedBlockDefinitions)){

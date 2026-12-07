@@ -80,7 +80,7 @@ test('desktop, AIO and Mac Studio mouse lie on the user right while independent 
 
 test('only requested legacy screen color maps change and all other device color assets retain their hashes',()=>{
   const old=read('tests/fixtures/v0.5.0-appearance.json').deviceColorSHA256;
-  for(const[key,sha]of Object.entries(old)){const current=hash(`assets/electronics/${key}.png`);if(['silver_laptop_open','macbook_open'].includes(key))assert.notEqual(current,sha,key);else assert.equal(current,sha,key);}
+  for(const[key,sha]of Object.entries(old)){const current=hash(`assets/electronics/${key}.png`);if(['silver_laptop_open','macbook_open','gaming_laptop_open','thinkpad_open'].includes(key))assert.notEqual(current,sha,key);else assert.equal(current,sha,key);}
   const current=new Set(['silver_laptop_open','macbook_open','dell_laptop_open','macbook_pro_gpt_open'].map(k=>hash(`assets/electronics/${k}.png`)));assert.equal(current.size,4);
 });
 

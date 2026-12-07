@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 import {FakeDimension,FakePlayer,GameMode,ItemStack,BlockPermutation,state,flush,interact,reset} from './mock-server.mjs';
 import {readFileSync} from 'node:fs';
-import {patch090Props,placedSceneProps,placedSceneWalls,patch090PartId} from '../.build/patch-090-catalog.js';
+import {patch090ById,patch090Props,placedSceneProps,placedSceneWalls,patch090PartId} from '../.build/patch-090-catalog.js';
 import {patch090Cells} from '../.build/patch-090-grid.js';
 import {nativePartIndex,oppositeDirection} from '../.build/patch-092-layout.js';
 import {wholeSceneKeys} from '../.build/patch-093-render.js';
@@ -37,11 +37,11 @@ test('complete models keep one correctly centred whole display across four direc
   const {dimension,player}=setup();player.location={x:.5+n.x*3,y:1,z:.5+n.z*3};
   for(let x=-7;x<=7;x++)for(let z=-7;z<=7;z++)dimension.put('minecraft:stone',{x,y:0,z});
   await place(player,dimension.getBlock({x:0,y:0,z:0}),key);
-  const [r]=records(),spec=placedSceneProps.find(d=>d.key===key),cells=patch090Cells(spec,r.support,dir);
+  const [r]=records(),spec=patch090ById.get('mcpe_food:'+key),cells=patch090Cells(spec,r.support,dir);
   const check=()=>{
    const es=dimension.getEntities();assert.equal(es.length,1,key+' '+dir);const e=es[0];assert.equal(e.getDynamicProperty('mcpe_food:part'),'whole');
    assert.deepEqual(e.location,{x:(Math.min(...cells.map(p=>p.x))+Math.max(...cells.map(p=>p.x)))/2+.5,y:1,z:(Math.min(...cells.map(p=>p.z))+Math.max(...cells.map(p=>p.z)))/2+.5});
-   const normal=screenNormal(e.getRotation().y,0);assert.ok(normal.x*n.x+normal.z*n.z>.999);
+   const normal=screenNormal([0,180,-90,0,90][e.getProperty('mcpe_food:display_facing')],0);assert.ok(normal.x*n.x+normal.z*n.z>.999);
   };
   check();loadDecorRecords();flush();for(let i=0;i<3;i++)reconcileDecor();check();
   player.container.setItem(0,undefined);state.responses.push({canceled:true});interact(player,dimension.getBlock(cells[0]));await tick();
@@ -271,7 +271,10 @@ test('benches and booths seat riders at cushion height facing the correct direct
    const target=key==='park_bench'?n:i<2?{x:n.z,z:-n.x}:{x:-n.z,z:n.x};
    assert.ok(forward.x*target.x+forward.z*target.z>.999,key+' '+dir+' seat '+i);
   });
+  for(const riders of riderLists)for(const rider of riders)assert.ok(rider.hiddenHud.has(10));
+  const seated=riderLists.flat();
   riderLists.forEach(list=>list.length=0);state.intervals.forEach(fn=>fn());flush();
+  for(const rider of seated)assert.ok(!rider.hiddenHud.has(10));
   assert.equal(dimension.getEntities().filter(e=>e.typeId==='mcpe_food:seat090_display').length,0);
  }
 });

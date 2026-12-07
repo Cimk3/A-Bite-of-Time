@@ -3,6 +3,8 @@ import {districtKeys,districtGlassKeys} from '../.build/patch-100-catalog.js';
 import {districtCubes} from './patch-100-art.mjs';
 import {placedSceneProps} from '../.build/patch-090-catalog.js';
 import {wholeSceneKeys} from '../.build/patch-093-render.js';
+import {tradeWorktopKeys} from '../.build/patch-110-catalog.js';
+import {tradeArt} from './patch-110-art.mjs';
 import {legacy096EntityBoxes} from './patch-096-art.mjs';
 import {glass096Keys} from '../.build/patch-096-catalog.js';
 import {pastryScales} from '../.build/pastry-display-layout.js';
@@ -48,28 +50,36 @@ import {miniature,trayCubes} from './decor-art.mjs';
 import {blockTextureSet} from './rendering.mjs';
 
 export function buildDisplays({root,BP,RP,json,write,icon,item,localize,modelRecords}){
-  const copied=new Set(),entities=[];
-  const tex=key=>{
+  const copied=new Set(),copiedMer=new Set(),entities=[];
+  const tex=(key,merKey=key+'_mer')=>{
     if(!copied.has(key)){
       const prefix=`textures/entity/mcpe_food/${key}`;
       write(RP,`${prefix}.png`,readFileSync(path.join(RP,`textures/blocks/mcpe_food/${key}.png`)));
-      write(RP,`${prefix}_mer.png`,readFileSync(path.join(RP,`textures/blocks/mcpe_food/${key}_mer.png`)));
-      json(RP,`${prefix}.texture_set.json`,blockTextureSet(key));copied.add(key);
+      if(!copiedMer.has(merKey)){
+        const relative=`textures/entity/mcpe_food/${merKey}.png`;
+        write(RP,relative,readFileSync(path.join(RP,`textures/blocks/mcpe_food/${merKey}.png`)));
+        copiedMer.add(merKey);
+      }
+      json(RP,`${prefix}.texture_set.json`,blockTextureSet(key,merKey));copied.add(key);
     }
     return `textures/entity/mcpe_food/${key}`;
   };
   const definitions=[];
   for(const d of surfaceVisuals){
-    const record=modelRecords.find(r=>r.key===d.key);if(!record)throw new Error(`Missing surface geometry ${d.key}`);
-    const original=JSON.parse(readFileSync(path.join(RP,`models/blocks/mcpe_food/${d.key}.geo.json`),'utf8'))['minecraft:geometry'][0];
+    const isWorktop=tradeWorktopKeys.has(d.key);
+    const slots=isWorktop?{ware:'trade110_'+d.group}:modelRecords.find(r=>r.key===d.key)?.slots;
+    if(!slots)throw new Error(`Missing surface geometry ${d.key}`);
+    const source=isWorktop?detailGeometry(d.key,tradeArt(d.key).cubes):
+      JSON.parse(readFileSync(path.join(RP,`models/blocks/mcpe_food/${d.key}.geo.json`),'utf8'));
+    const original=source['minecraft:geometry'][0];
     const cubes=original.bones.flatMap(b=>b.cubes??[]),bones=['food','ware'].map(name=>({name,pivot:[0,0,0],cubes:cubes.filter(c=>Object.values(c.uv)[0]?.material_instance===name)}));
     const geometry={...original,description:{...original.description,identifier:`geometry.mcpe_food.surface.${d.key}`},bones};
     if(wholeSceneKeys.has(d.key)){
       const b=modelBounds(cubes);Object.assign(geometry.description,{visible_bounds_width:Math.max(b.high[0]-b.low[0],b.high[2]-b.low[2])/16+.5,visible_bounds_height:(b.high[1]-b.low[1])/16+.5,visible_bounds_offset:[0,(b.high[1]+b.low[1])/32,0]});
     }
     json(RP,`models/entity/mcpe_food/surface_${d.key}.geo.json`,{format_version:'1.12.0','minecraft:geometry':[geometry]});
-    const food=record.slots.food??record.slots.ware,ware=record.slots.ware??food;
-    definitions.push({geometry:geometry.description.identifier,food:tex(food),ware:tex(ware)});entities.push({key:`surface_${d.key}`,cubes:cubes.length,resolution:original.description.texture_width});
+    const food=slots.food??slots.ware,ware=slots.ware??food,merKey=isWorktop?'trade110_mer':undefined;
+    definitions.push({geometry:geometry.description.identifier,food:tex(food,merKey),ware:tex(ware,merKey)});entities.push({key:`surface_${d.key}`,cubes:cubes.length,resolution:original.description.texture_width});
   }
   const mini=[];
   for(const f of trayFoods){
@@ -114,7 +124,7 @@ export function buildDisplays({root,BP,RP,json,write,icon,item,localize,modelRec
         part_visibility:[{food:true},{ware:false}],
       }}});
     }
-    json(RP,`entity/mcpe_food/${type}.entity.json`,{format_version:'1.10.0','minecraft:client_entity':{description:{identifier,materials:{default:'entity_alphatest',...(translucent.length?{glass:'entity_alphablend'}:{})},textures,geometry:geometries,render_controllers:renderNames,...(poster?{animations:{size:'animation.mcpe_food.poster_size'},scripts:{animate:['size']}}:explicit?{animations:{display_facing:'animation.mcpe_food.display_facing'},scripts:{animate:[{display_facing:"q.property('mcpe_food:display_facing') > 0"}]}}:{})}}});
+    json(RP,`entity/mcpe_food/${type}.entity.json`,{format_version:'1.10.0','minecraft:client_entity':{description:{identifier,materials:{default:'entity_alphatest',...(translucent.length?{glass:'entity_alphablend'}:{})},textures,geometry:geometries,render_controllers:renderNames,...(poster?{animations:{size:'animation.mcpe_food.poster_size'},scripts:{animate:['size']}}:explicit?{animations:{display_facing:type==='tray_food_display'?'animation.mcpe_food.root_facing':'animation.mcpe_food.display_facing'},scripts:{animate:[{display_facing:"q.property('mcpe_food:display_facing') > 0"}]}}:{})}}});
     const shapes={},events={};
     const specs=[['flat',.95,.12],['medium',.65,.6],['tall',.65,.9],...(interactive?[...electronics,...restaurantAccessories,...lifestyleItems,...scenarioProps,...patch071Props,...patch072Props,...patch073Props,...patch074Props,...patch080Props,...patch082Props,...patch085Props,...placedSceneProps].map(d=>{const b=modelBounds(placedSceneProps.includes(d)?(districtKeys.has(d.key)?districtCubes(d.key):postOfficeKeys.has(d.key)?postalCubes(d.key):patch097PropKeys.has(d.key)?patch097Cubes(d.key):patch095Keys.has(d.key)?patch095Cubes(d.key):patch090Cubes(d.key)):'model' in d?electronicCubes(d):patch085Props.includes(d)?patch085Cubes(d.key):patch082Props.includes(d)?patch082Cubes(d.key):patch080Props.includes(d)?patch080Cubes(d.key):patch074Props.includes(d)?patch074Cubes(d.key):patch073Props.includes(d)?patch073Cubes(d.key):patch072Props.includes(d)?patch072Cubes(d.key):patch071Props.includes(d)?patch071Cubes(d.key):scenarioProps.includes(d)?scenarioCubes(d.key):lifestyleItems.includes(d)?lifestyleCubes(d.key):serviceCubes(d.key));const width=Math.max(...[b.low[0],b.low[2],b.high[0],b.high[2]].map(Math.abs))/8+.015;return[d.key,d.key==='icu_bed'?1:width,b.high[1]/16+.01];}):[])];
     for(const[name,width,height]of specs){shapes[`mcpe_food:${name}`]={'minecraft:collision_box':legacy096EntityBoxes[name]??{width,height}};events[`mcpe_food:shape_${name}`]={remove:{component_groups:specs.map(([n])=>`mcpe_food:${n}`)},add:{component_groups:[`mcpe_food:${name}`]}};}
@@ -122,12 +132,14 @@ export function buildDisplays({root,BP,RP,json,write,icon,item,localize,modelRec
        shapes['mcpe_food:slot_scaled']={'minecraft:scale':{value:displaySlotScale}};
      events['mcpe_food:slot_scale']={add:{component_groups:['mcpe_food:slot_scaled']}};
     }
-    if(type==='surface_display'){
-      for(const [index,entry] of surfaceVisuals.entries())if(fixedLaptopKeys.has(entry.key)){
+    {
+      for(const index of list.keys()){
         for(const facing of [1,2,3,4]){
           events[laptopSpawnEvent(index,facing)]={set_property:{'mcpe_food:index':index,'mcpe_food:display_facing':facing}};
         }
       }
+    }
+    if(type==='surface_display'){
       const groups=pastryScales.map((_,i)=>'mcpe_food:pastry_scale_'+i);
       for(const [i,group] of groups.entries()){
         shapes[group]={'minecraft:scale':{value:pastryScales[i]}};
@@ -137,7 +149,7 @@ export function buildDisplays({root,BP,RP,json,write,icon,item,localize,modelRec
     json(BP,`entities/${type}.json`,{format_version:'1.21.0','minecraft:entity':{description:{identifier,is_spawnable:false,is_summonable:true,is_experimental:false,properties:{'mcpe_food:index':{type:'int',range:[0,max],default:0,client_sync:true},...(explicit?{'mcpe_food:display_facing':{type:'int',range:[0,4],default:0,client_sync:true}}:{}),...(poster?{'mcpe_food:size':{type:'int',range:[0,2],default:0,client_sync:true}}:{})}},component_groups:shapes,components:{'minecraft:type_family':{family:['mcpe_food_display']},'minecraft:physics':{has_gravity:false,has_collision:false},'minecraft:pushable':{is_pushable:false,is_pushable_by_piston:false},'minecraft:persistent':{},'minecraft:collision_box':{width:interactive?.65:0,height:interactive?.7:0},'minecraft:health':{value:1,max:1},'minecraft:damage_sensor':{triggers:[{cause:'all',deals_damage:false}]},'minecraft:knockback_resistance':{value:1}},events}});
   }
   const digital=digitalDisplays({root,BP,RP,json,write,icon,item});for(const key of digital.copied)copied.add(key);entities.push(...digital.entities);entity('digital_ad_display',digital.definitions,{ware:true,interactive:true,explicit:true});
-  entity('surface_display',definitions,{ware:true,interactive:true,explicit:true});entity('tray_food_display',mini);entity('advert_display',posters,{poster:true});
+  entity('surface_display',definitions,{ware:true,interactive:true,explicit:true});entity('tray_food_display',mini,{explicit:true});entity('advert_display',posters,{poster:true,explicit:true});
 
 
   json(BP,'entities/seat090_display.json',{format_version:'1.21.0','minecraft:entity':{
@@ -165,7 +177,8 @@ export function buildDisplays({root,BP,RP,json,write,icon,item,localize,modelRec
   const turn="(q.property('mcpe_food:display_facing') == 1 ? 180 : q.property('mcpe_food:display_facing') == 2 ? -90 : q.property('mcpe_food:display_facing') == 3 ? 0 : 90) - q.body_y_rotation";
   json(RP,'animations/mcpe_food/display_facing.animation.json',{format_version:'1.8.0',animations:{'animation.mcpe_food.display_facing':{loop:true,bones:{food:{rotation:[0,turn,0]},ware:{rotation:[0,turn,0]}}}}});
 
-  json(RP,'animations/mcpe_food/poster_size.animation.json',{format_version:'1.8.0',animations:{'animation.mcpe_food.poster_size':{loop:true,bones:{root:{scale:"q.property('mcpe_food:size') + 1"}}}}});
+  json(RP,'animations/mcpe_food/root_facing.animation.json',{format_version:'1.8.0',animations:{'animation.mcpe_food.root_facing':{loop:true,bones:{root:{rotation:[0,turn,0]}}}}});
+  json(RP,'animations/mcpe_food/poster_size.animation.json',{format_version:'1.8.0',animations:{'animation.mcpe_food.poster_size':{loop:true,bones:{root:{rotation:[0,"q.property('mcpe_food:display_facing') > 0 ? ("+turn+") : 0",0],scale:"q.property('mcpe_food:size') + 1"}}}}});
   localize('mcpe_food:group_tableware','餐具','Tableware');localize('mcpe_food:group_advertisements','广告画','Advertisements');
   const trayTexture=paintedTexture(textureSpec('triple_tray','ware',['#292d32','#c7a15b','#eeeece']));
   const preview=canvas(1000,320,[25,36,35,255]),trayModels=trayCubes(),maps={ware:trayTexture};

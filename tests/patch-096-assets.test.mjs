@@ -1,3 +1,4 @@
+import {execFileSync} from 'node:child_process';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -28,7 +29,7 @@ test('0.9.6 confines changed assets and preserves old behavior, IDs and display 
    if(['manifest.json','mcpe_food_build.json','functions/mcpe_food/build_info.mcfunction','entities/surface_display.json','entity/mcpe_food/surface_display.entity.json'].includes(f)||f.startsWith('scripts/'))continue;
    if(pack==='RP'&&refresh096Visual(f))continue;
    if(pack==='BP'&&refresh096Block(f)){
-    const before=JSON.parse(old.oldBlocks[f]),after=json(dir+f);
+    const before=JSON.parse(old.oldBlocks[f]??execFileSync('git',['show','v1.0.1:'+dir+f])),after=json(dir+f);
     for(const k of ['minecraft:geometry','minecraft:material_instances','minecraft:selection_box']){
      if(k==='minecraft:selection_box'&&f.includes('_part_'))continue;
      delete before['minecraft:block'].components[k];delete after['minecraft:block'].components[k];

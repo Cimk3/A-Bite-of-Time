@@ -1,0 +1,1 @@
+{"format_version":"1.21.90","minecraft:item":{"description":{"identifier":"mcpe_food:commercial_washer","menu_category":{"category":"items","group":"mcpe_food:group_laundry_shop"}},"components":{"minecraft:display_name":{"value":"item.mcpe_food:commercial_washer.name"},"minecraft:icon":"mcpe_food_commercial_washer","minecraft:max_stack_size":64}}}

@@ -49,6 +49,12 @@ export function patch073Texture(key){
  else if(game){for(let i=0;i<3;i++){rect(im,5+i*30,15,25,25,[[70,98,123,255],[107,65,89,255],[69,114,95,255]][i]);text(im,['RACE','BUILD','FLY'][i],7+i*30,23,1,[242,228,197,255]);}text(im,'MY LIBRARY',5,46,1,[52,68,85,255]);}
  else if(creator){rect(im,4,14,58,27,[249,239,206,255]);for(let i=0;i<8;i++)rect(im,10+i*5,32-i*2,4,i*2+2,[84,145,146,255]);rect(im,65,14,26,27,[100,109,133,255]);for(let i=0;i<3;i++)rect(im,4,44+i*3,80-i*15,2,[[90,155,157,255],[189,116,99,255],[157,136,190,255]][i]);}
  else{for(let i=0;i<3;i++){rect(im,4,15+i*12,23,8,[200,212,220,255]);text(im,laptop?['DOC','MEET','PLAN'][i]:['TASK','FORM','FILE'][i],5,16+i*12,1,[53,70,86,255]);rect(im,34,16+i*12,54-i*5,2,[102,119,133,255]);rect(im,34,21+i*12,37,1,[159,174,184,255]);}}
+ if(laptop){
+  rect(im,0,0,96,56,game?[37,33,57,255]:[211,224,229,255]);
+  rect(im,4,4,88,31,game?[93,62,106,255]:creator?[109,153,161,255]:[78,123,159,255]);
+  for(let i=0;i<3;i++)rect(im,4+i*30,39,26,12,game?[72+i*12,70,95,255]:[82,119+i*8,142,255]);
+  text(im,game?'PLAY':creator?'STUDIO':'WORK',9,14,2,[235,238,225,255]);
+ }
  // A fictional specimen card occupies a non-emitting island, never the screen UV.
  rect(im,0,64,80,40,[228,232,221,255]);text(im,'FT DEMO',3,68,1,[63,77,80,255]);text(im,'ID 000000',3,80,1,[63,77,80,255]);rect(im,59,71,15,20,[147,172,166,255]);
  if(patch073Screens.has(key))rect(mer,0,0,96,56,[0,12,65,255]);

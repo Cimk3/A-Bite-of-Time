@@ -1,5 +1,5 @@
 import {wallFacingCubes} from './wall-geometry.mjs';
-import {canvas,png,rect} from './art.mjs';
+import {canvas,png,rect,text} from './art.mjs';
 
 const palette=[
  [45,49,53],[102,112,121],[194,199,195],[227,214,179],[154,102,56],
@@ -36,6 +36,15 @@ export function districtTexture(key){
   else if(i===2){rect(color,55,y+6,7,6,mark);rect(color,59,y+4,3,2,mark);}
   else{rect(color,55,y+6,6,6,mark);rect(color,54,y+4,8,1,mark);}
  }
+ if(key==='bus_stop_sign'){
+  const blue=[30,75,115,255],paper=[228,232,218,255],green=[32,126,103,255];
+  rect(color,0,0,40,72,paper);rect(color,1,1,38,23,blue);text(color,'BUS',3,6,2,paper);
+  rect(color,8,32,2,34,green);
+  for(let i=0;i<4;i++){rect(color,6,32+i*10,6,4,blue);rect(color,15,32+i*10,18-i*2,3,blue);}
+  rect(color,44,0,40,72,paper);rect(color,45,1,38,9,blue);
+  for(const [x,y,w,h] of [[50,18,4,20],[50,34,19,4],[65,34,4,24],[65,55,11,4]])rect(color,x,y,w,h,green);
+  for(const [x,y] of [[49,18],[49,32],[64,44],[72,54]])rect(color,x,y,6,6,blue);
+ }
  return {width:128,height:128,pixels:color.data,png:png(128,128,color.data),mer:png(128,128,mer.data)};
 }
 
@@ -67,6 +76,46 @@ export function districtCubes(key,{legacyCooler=false}={}){
  const glass=(x,y,z,w,h)=>put(x,y,z,w,h,.25,13);
  const grid=(w,n,fn)=>{for(let i=0;i<n;i++)fn(-w/2+i*w/n,w/n,i);};
  switch(key){
+ case 'bus_shelter':
+  for(const x of [-29,26]){
+   put(x-1,0,9,5,1,5,1);put(x,1,10,3,36,3,1);
+   for(let i=0;i<4;i++)put(x,34+i,9-i*3,3,1.2,4,2);
+  }
+  put(-32,37,-16,64,2.5,32,9);put(-32,39.5,-16,64,1,32,2);
+  for(const x of [-17,15])put(x,0,5,2,6.7,2,1);
+  put(-21,6.7,3,42,1.1,5.3,9);
+  put(-27,4,11,54,31,.5,13);put(-28,17,11.6,56,1.5,.7,8);
+  for(const x of [-26,25])for(const y of [5,32])put(x,y,11.55,1.4,1.4,1,1);
+  break;
+ case 'bus_stop_sign':
+  put(-6,0,-3,12,1.4,6,1);put(-2,1.4,-1,4,6,2,1);
+  put(-6,7,-1.3,12,28.2,2.6,9);
+  put(-5.4,8,-1.45,10.8,26.2,.15,2,'north',uv(0,0,40,72));
+  put(-5.4,8,1.3,10.8,26.2,.15,2,'south',uv(44,0,40,72));break;
+ case 'cycle_repair_post':
+  put(-5,0,-4,10,1,8,1);put(-1.7,1,0,3.4,19.4,3,9);
+  for(const x of [-3,1.5])put(x,20,-4.5,1.5,1.6,7.5,0);
+  put(-4.5,1,-3,1.5,9,1.5,2);put(-5.8,10,-3.2,4,1,1.8,0);
+  for(const x of [2.1,4])put(x,4,1,.6,10,.7,0);
+  put(2.1,3.6,1,2.5,.7,.7,0);put(-1,16,3,2,1,.5,2);break;
+ case 'cycle_parking_rack':{
+  // Stepped strokes in the wheel plane preserve open spokes and frame triangles.
+  const stroke=(x,y,xx,yy,z,c,width=.85)=>{
+   const n=Math.max(1,Math.ceil(Math.max(Math.abs(xx-x),Math.abs(yy-y))/1.3));
+   for(let i=0;i<n;i++)put(x+(xx-x)*(i+.5)/n-width/2,y+(yy-y)*(i+.5)/n-width/2,z,Math.abs(xx-x)/n+width,Math.abs(yy-y)/n+width,.8,c);
+  };
+  for(const x of [-8.8,8.8]){
+   for(let i=0;i<24;i++){const t=i*Math.PI/12;put(x+4.92*Math.cos(t)-.53,5.48+4.92*Math.sin(t)-.53,-4,1.06,1.06,1.15,0);}
+   for(let i=0;i<6;i++){const t=i*Math.PI/3;stroke(x,5.5,x+4.6*Math.cos(t),5.5+4.6*Math.sin(t),-3.8,2,.36);}
+  }
+  for(const [x,y,xx,yy] of [[-8.8,5.5,-4,12],[-4,12,0,5.7],[0,5.7,-8.8,5.5],[0,5.7,6,12],[6,12,8.8,5.5],[6,12,5,15]])stroke(x,y,xx,yy,-4.3,9);
+  put(-6,12,-4.8,4,1.1,2,0);put(4,15,-5.7,2,.8,4,1);put(7,11,-5.7,5,.5,4,4);
+  for(const z of [-5.7,-2.2]){put(7,13.8,z,5,.5,.5,4);for(const x of [7,9.2,11.5])put(x,11.4,z,.5,2.4,.5,4);}
+  for(const x of [7,11.5])put(x,13.8,-5.7,.5,.5,4,4);
+  put(4,0,-9,2,.7,23,1);
+  for(const z of [-5.5,6]){for(const zz of [z,z+3])put(4.4,.7,zz,1,7,1,2);put(4.4,7.7,z,1,1,4,2);}
+  break;
+ }
  case 'hotel_luggage_cart':
   for(const x of [-6.5,4.5])for(const z of [-5,3.2])wheel(x,z);
   put(-7,2.25,-5.75,14,1.1,11.5,6);put(-6.55,3.35,-5.3,13.1,.44,10.6,7);

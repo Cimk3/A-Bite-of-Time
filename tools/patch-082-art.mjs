@@ -1,3 +1,4 @@
+import {detail106} from './patch-106-art.mjs';
 import {canvas, png, rect, text} from './art.mjs';
 import {modelBounds, pruneFaces} from './detail-art.mjs';
 import {northFacingCubes} from './patch-072-art.mjs';
@@ -20,7 +21,10 @@ const displayLabels = {
   icu_pulse_oximeter:'SpO2 98', police_breathalyzer_kit:'0.00',
 };
 
-export function patch082Cubes(key) {
+export function patch082Cubes(key){
+ return detail106(key,base106Cubes(key),[[102,56],[102,60],[102,64]]);
+}
+function base106Cubes(key) {
   const cubes = [];
   const box = (x,y,z,w,h,d,color='ivory') => {
     const cube = {origin:[x,y,z],size:[w,h,d],color,material:'ware'};

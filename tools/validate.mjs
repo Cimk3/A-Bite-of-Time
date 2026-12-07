@@ -1,3 +1,4 @@
+import {tradeGroups,tradeProps} from '../.build/patch-110-catalog.js';
 import {districtGroups} from '../.build/patch-100-catalog.js';
 import {postOfficeGroup} from '../.build/patch-099-catalog.js';
 import {patch095Groups} from '../.build/patch-095-catalog.js';
@@ -136,7 +137,7 @@ for(const [key,{data}]of blocks){
 const special=new Set(materials.filter(m=>m.creativeOnly).map(m=>id(m.key)));
 const creative=parse(path.join(bp,'item_catalog/crafting_item_catalog.json'))['minecraft:crafting_items_catalog'].categories;
 check(creative.length===1&&creative[0].category_name==='items','creative groups must extend items only');
-check(JSON.stringify(creative[0].groups.map(g=>g.group_identifier.name))===JSON.stringify([...Object.keys(categories).map(k=>`mcpe_food:group_${k}`),'mcpe_food:group_tableware','mcpe_food:group_advertisements','mcpe_food:group_electronics','mcpe_food:group_restaurant_accessories','mcpe_food:group_office_stationery','mcpe_food:group_home_decor',...[...scenarioGroups,...patch074Groups,...patch072Groups].map(g=>`mcpe_food:group_${g.key}`),'mcpe_food:group_government_equipment','mcpe_food:group_laboratory_equipment','mcpe_food:group_park','mcpe_food:group_cafe','mcpe_food:group_finance','mcpe_food:group_police_station',...patch095Groups.map(([name])=>'mcpe_food:group_'+name),'mcpe_food:group_'+postOfficeGroup,...districtGroups.map(([key])=>'mcpe_food:group_'+key)]),'creative groups missing or reordered');
+check(JSON.stringify(creative[0].groups.map(g=>g.group_identifier.name))===JSON.stringify([...Object.keys(categories).map(k=>`mcpe_food:group_${k}`),'mcpe_food:group_tableware','mcpe_food:group_advertisements','mcpe_food:group_electronics','mcpe_food:group_restaurant_accessories','mcpe_food:group_office_stationery','mcpe_food:group_home_decor',...[...scenarioGroups,...patch074Groups,...patch072Groups].map(g=>`mcpe_food:group_${g.key}`),'mcpe_food:group_government_equipment','mcpe_food:group_laboratory_equipment','mcpe_food:group_park','mcpe_food:group_cafe','mcpe_food:group_finance','mcpe_food:group_police_station',...patch095Groups.map(([name])=>'mcpe_food:group_'+name),'mcpe_food:group_'+postOfficeGroup,...[...districtGroups,...tradeGroups].map(([key])=>'mcpe_food:group_'+key)]),'creative groups missing or reordered');
 const grouped=new Set();
 for(const group of creative[0].groups){
   check(items.has(group.group_identifier.icon),'unknown creative group icon');
@@ -147,8 +148,8 @@ for(const group of creative[0].groups){
     check(desc.menu_category.category==='items'&&desc.menu_category.group===group.group_identifier.name,`conflicting menu group ${key}`);
   }
 }
-for(const entry of [...dishes,...bottleProps,...paperCups,...vessels,...cutlery,tray,teaTray,...advertisements,...electronics,...refrigerators,...restaurantAccessories,...lifestyleItems,...scenarioProps,...digitalScreens,...patch071Props,...patch072Props,...clothingItems,...patch073Props,...patch074Props,...patch080Props,...patch082Props,...patch085Props,...placedSceneProps])check(grouped.has(id(entry.key)),`ungrouped new content ${entry.key}`);
-check(grouped.size===dishes.length+bottleProps.length+paperCups.length+vessels.length+cutlery.length+2+advertisements.length+electronics.length+refrigerators.length+restaurantAccessories.length+lifestyleItems.length+scenarioProps.length+digitalScreens.length+patch071Props.length+patch072Props.length+clothingItems.length+patch073Props.length+patch074Props.length+patch080Props.length+patch082Props.length+patch085Props.length+placedSceneProps.length,'creative catalog contains unexpected entries');
+for(const entry of [...dishes,...bottleProps,...paperCups,...vessels,...cutlery,tray,teaTray,...advertisements,...electronics,...refrigerators,...restaurantAccessories,...lifestyleItems,...scenarioProps,...digitalScreens,...patch071Props,...patch072Props,...clothingItems,...patch073Props,...patch074Props,...patch080Props,...patch082Props,...patch085Props,...placedSceneProps,...tradeProps])check(grouped.has(id(entry.key)),`ungrouped new content ${entry.key}`);
+check(grouped.size===dishes.length+bottleProps.length+paperCups.length+vessels.length+cutlery.length+2+advertisements.length+electronics.length+refrigerators.length+restaurantAccessories.length+lifestyleItems.length+scenarioProps.length+digitalScreens.length+patch071Props.length+patch072Props.length+clothingItems.length+patch073Props.length+patch074Props.length+patch080Props.length+patch082Props.length+patch085Props.length+placedSceneProps.length+tradeProps.length,'creative catalog contains unexpected entries');
 for(const prop of bottleProps){
   const c=items.get(id(prop.key)).data['minecraft:item'].components;
   check(!c['minecraft:food']&&!c['minecraft:use_animation'],`bottle display is consumable ${prop.key}`);

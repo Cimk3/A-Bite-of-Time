@@ -1,1 +1,1 @@
-{"format_version":"1.8.0","animations":{"animation.mcpe_food.poster_size":{"loop":true,"bones":{"root":{"scale":"q.property('mcpe_food:size') + 1"}}}}}
+{"format_version":"1.8.0","animations":{"animation.mcpe_food.poster_size":{"loop":true,"bones":{"root":{"rotation":[0,"q.property('mcpe_food:display_facing') > 0 ? ((q.property('mcpe_food:display_facing') == 1 ? 180 : q.property('mcpe_food:display_facing') == 2 ? -90 : q.property('mcpe_food:display_facing') == 3 ? 0 : 90) - q.body_y_rotation) : 0",0],"scale":"q.property('mcpe_food:size') + 1"}}}}}

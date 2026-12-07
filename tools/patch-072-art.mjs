@@ -1,3 +1,4 @@
+import {detail106} from './patch-106-art.mjs';
 import {patch096Cubes,patch096Texture} from './patch-096-art.mjs';
 import {readFileSync} from 'node:fs';
 const labels=JSON.parse(readFileSync(new URL('../assets/patch-072/labels.json',import.meta.url),'utf8').replace(/^\uFEFF/,''));
@@ -11,6 +12,9 @@ export {flip as northFacingCubes};
 function maker(){const cubes=[];const put=(x,y,z,w,h,d,color=0)=>{const c={origin:[x,y,z],size:[w,h,d],material:'ware',color};cubes.push(c);return c;};return{cubes,put};}
 function finish(cubes){for(const c of cubes)for(const f of ['north','south','east','west','up','down']){c.uv??={};c.uv[f]??={uv:[98,60+(c.color??0)*8],uv_size:[28,6],material_instance:'ware'};}const out=pruneFaces(cubes);if(out.length>256)throw Error('0.7.2 cube budget');return flip(out);}
 export function patch072Cubes(key){
+ return detail106(key,base106Cubes(key),[[101,78],[101,69],[101,86]]);
+}
+function base106Cubes(key){
  if(key==='transit_ticket_gate'||key==='ticket_vending_machine')return patch096Cubes(key);
  const{cubes:a,put}=maker(),screen=(x,y,z,w,h)=>{const c=put(x,y,z,w,h,.05,1);c.uv={south:{uv:[0,0],uv_size:[96,56],material_instance:'ware'}};};
  const feet=()=>{for(const x of [-5.6,5.1]){put(x,0,-4.5,.5,1,9,2);put(x,1,-.3,.5,28,.6,2);}};
@@ -22,6 +26,16 @@ export function patch072Cubes(key){
  else if(key==='transit_ticket_gate'){for(const x of [-7,3]){put(x,0,-6,4,12,12,2);put(x+.3,12,-5.6,3.4,.5,11.2,0);screen(x+.4,9.5,6.01,3.2,1.8);put(x+.8,12.55,-3,2.4,.08,3,1);}put(-3,5,-.2,6,4,.4,6);put(-3,9,-.2,6,.25,.4,7);}
  else if(key==='ticket_vending_machine'){put(-6.5,0,-4.5,13,29,9,0);put(-6.2,29,-4.3,12.4,1,8.6,2);screen(-5.4,13,4.56,10.8,12);put(-4.8,6,4.56,9.6,3,.25,1);put(-4.3,6.6,4.82,8.6,1.2,.06,4);put(3.3,10,4.56,1.8,1.4,.3,2);for(let i=0;i<3;i++)put(3.6+i*.4,10.4,4.87,.2,.4,.02,1);put(-5,26,4.56,10,1,.06,3);}
  else if(key.startsWith('ft_government_')){
+  if(key.endsWith('ultrabook_open')){
+   for(const x of [-5.2,3.2])put(x,.5,-4.45,2,.35,1,2);
+   for(const x of [-6.7,6.58])for(let k=0;k<3;k++)put(x,.17,-3+k*.65,.15,.18,.42,1);
+  }else{
+   const aio=key.endsWith('all_in_one');
+   put(-4.4,4.4,-3.4,aio?9:6,5,.62,4);
+   for(let k=0;k<8;k++)put(-3.9+k*.63,8,-3.46,.31,1,.06,1);
+   put(-2.6,5,-3.48,2.8,1.2,.08,1);
+   if(!aio){put(4.15,.4,-5.15,3,9,.16,2);for(let k=0;k<5;k++)put(4.45,4+k*.65,-5.22,2,.23,.08,1);}
+  }
   if(key.endsWith('ultrabook_open')){put(-6.7,0,-4.8,13.4,.5,9.6,0);keys(-5,.51,-.2,10);put(-2,.51,3.2,4,.03,1.2,4);put(-6.7,.5,-4.8,13.4,9,.55,0);screen(-6.2,1,-4.18,12.4,7.7);put(-.15,8.88,-4.17,.3,.15,.03,1);}
   else{const aio=key.endsWith('all_in_one');put(-4,.05,-2.8,7,.4,4,2);put(-.9,.45,-2,.8,3.4,.7,2);put(-6.6,3.4,-2.8,aio?13.2:9.6,7.8,.65,0);screen(-6.2,3.8,-2.08,aio?12.4:8.8,6.8);keys(-6,.05,2.4,9);put(4,.05,3.1,1.2,.5,1.8,0);if(!aio){put(4,.05,-5,3.3,10,5,0);for(let i=0;i<6;i++)put(4.35,1+i*.7,.06,2.6,.18,.03,2);put(5.2,8,.06,1,.3,.05,3);}}
  }
@@ -60,6 +74,17 @@ export function patch072Texture(key){
  for(let i=0;i<8;i++){rect(im,96,60+i*8,32,8,colors[i]);rect(mer,96,60+i*8,32,8,[!garment&&[2,6].includes(i)?180:0,0,i===6?35:190,255]);for(let x=98;x<126;x+=4)rect(im,x,61+i*8,1,5,colors[i].map((v,j)=>j<3?Math.max(0,v-5):v));}
  rect(im,0,0,96,56,[236,238,237,255]);rect(im,0,0,96,10,[153,36,49,255]);if(key.startsWith('ft_'))chinese(im,'FT政务工作台',2,0,[255,246,231,255]);else text(im,'FT SERVICE',4,2,1,[255,246,231,255]);
  for(let i=0;i<3;i++){rect(im,4,15+i*12,23,8,[219,223,224,255]);if(key.startsWith('ft_'))chinese(im,['公文流转','事项审批','档案查询'][i],3,13+i*13,[68,75,84,255]);else text(im,['DOC','TASK','FILE'][i],6,16+i*12,1,[68,75,84,255]);rect(im,key.startsWith('ft_')?48:33,17+i*12,key.startsWith('ft_')?40-i*7:54-i*7,2,[94,105,115,255]);rect(im,key.startsWith('ft_')?48:33,21+i*12,key.startsWith('ft_')?30+i*3:35+i*3,1,[167,173,176,255]);}
+ if(key.startsWith('ft_government_')){
+  rect(im,0,0,96,56,[232,234,224,255]);rect(im,0,0,17,56,[36,65,109,255]);
+  for(const y of [9,23,37])rect(im,4,y,9,3,[179,208,226,255]);
+  text(im,'FT',22,5,1,[39,68,110,255]);
+  for(let i=0;i<3;i++){
+   const x=21+24*i;rect(im,x,19,21,27,[209,218,215,255]);
+   const ink=[[54,98,147,255],[79,133,112,255],[169,117,66,255]][i];
+   rect(im,x+5,24,11,10,ink);rect(im,x+7,27,7,2,[242,239,222,255]);
+   rect(im,x+4,38,13,2,ink);
+  }
+ }
  if(patch072Screens.has(key))rect(mer,0,0,96,56,[0,12,65,255]);
  return {width:128,height:128,pixels:im.data,png:png(128,128,im.data),mer:png(128,128,mer.data)};
 }

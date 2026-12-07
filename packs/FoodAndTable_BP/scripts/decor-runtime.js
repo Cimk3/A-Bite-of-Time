@@ -1,6 +1,7 @@
-import { fixedLaptopKeys, laptopSpawnEvent } from './electronics-catalog.js';
+import { tradeById, tradeSupportIds } from './patch-110-catalog.js';
+import { collision106ById, collisionPartId, collisionSlice } from './patch-106-collision.js';
+import { laptopSpawnEvent } from './electronics-catalog.js';
 import { districtKeys } from './patch-100-catalog.js';
-import { patch082ById } from './patch-082-catalog.js';
 import { patch085ById, patch085MultiGrid as oldMultiGrid } from './patch-085-catalog.js';
 import { patch090ById, patch090PartId, placedSceneProps } from './patch-090-catalog.js';
 import { linuxComputerKey, mriKey } from './patch-097-catalog.js';
@@ -10,12 +11,10 @@ import { patch090Cells, nativeRight } from './patch-090-grid.js';
 import { wholeSceneKeys } from './patch-093-render.js';
 import { fitPastry } from './pastry-display-layout.js';
 import { facingPlayer, nativePartIndex, oppositeDirection, seatLocal, slotLocal } from './patch-092-layout.js';
-import { patch080ById, ceilingDisplayKey } from './patch-080-catalog.js';
-import { patch074ById } from './patch-074-catalog.js';
-import { patch073ById } from './patch-073-catalog.js';
-import { patch072ById, clothingById, rackById, clothingVisuals } from './patch-072-catalog.js';
+import { ceilingDisplayKey } from './patch-080-catalog.js';
+import { clothingById, rackById, clothingVisuals } from './patch-072-catalog.js';
 import { scenarioById, wallById, digitalById, wallScreens } from './scenario-catalog.js';
-import { BlockPermutation, GameMode, ItemStack, system, world } from '@minecraft/server';
+import { BlockPermutation, GameMode, HudElement, HudVisibility, ItemStack, system, world } from '@minecraft/server';
 import { lifestyleItems } from './lifestyle-catalog.js';
 import { restaurantAccessories, numberKey, validTableNumber } from './restaurant-catalog.js';
 import { ActionFormData, ModalFormData } from '@minecraft/server-ui';
@@ -31,7 +30,29 @@ let io;
 const PREFIX = 'mcpe_food:decor:', records = new Map(), locks = new Set(), cooldowns = new Map();
 // Derived spatial index only; persisted v1 records remain the source of truth.
 const occupancy = new Map(), recordCells = new Map();
+const breakOwners = new Map(), breakCells = new Map();
 const activeSeats = new Map();
+const seatHudMarker = 'mcpe_food:seat_hud_hidden';
+const seatedPlayers = new Map();
+function updateSeatHud(p, seated) {
+    const display = p.onScreenDisplay;
+    if (!display)
+        return;
+    if (seated) {
+        if (!display.getHiddenHudElements().includes(HudElement.HorseHealth)) {
+            display.setHudVisibility(HudVisibility.Hide, [HudElement.HorseHealth]);
+            p.setDynamicProperty(seatHudMarker, true);
+        }
+        seatedPlayers.set(p.id, p);
+    }
+    else {
+        if (p.getDynamicProperty(seatHudMarker)) {
+            display.setHudVisibility(HudVisibility.Reset, [HudElement.HorseHealth]);
+            p.setDynamicProperty(seatHudMarker, undefined);
+        }
+        seatedPlayers.delete(p.id);
+    }
+}
 const loadedEntities = new Map(), dirtyOwners = new Set();
 let loading = true, loadGeneration = 0, recordCursor = records.values();
 const cellKey = (dimension, p) => `${dimension}:${p.x},${p.y},${p.z}`;
@@ -42,6 +63,13 @@ function forgetRecord(uid) {
         if (!owners?.size)
             occupancy.delete(key);
     }
+    for (const key of breakCells.get(uid) ?? []) {
+        const owners = breakOwners.get(key);
+        owners?.delete(uid);
+        if (!owners?.size)
+            breakOwners.delete(key);
+    }
+    breakCells.delete(uid);
     recordCells.delete(uid);
     records.delete(uid);
     dirtyOwners.delete(uid);
@@ -51,6 +79,17 @@ function rememberRecord(r) {
     records.set(r.uid, r);
     const keys = occupiedCells(r).map(p => cellKey(r.dimension, p));
     recordCells.set(r.uid, keys);
+    const supports = isPanel(r) ? posterCells(r) : r.mount === 'ceiling' ? ceilingSupports(r) :
+        r.kind === 'solid090' ? nativeSupports(r) :
+            patch085MultiGrid.has(r.definition) ? multiSupports(r) : [r.support];
+    const watched = new Set([...keys, ...supports.map(p => cellKey(r.dimension, p)), cellKey(r.dimension, anchor(r))]);
+    breakCells.set(r.uid, [...watched]);
+    for (const key of watched) {
+        let owners = breakOwners.get(key);
+        if (!owners)
+            breakOwners.set(key, owners = new Set());
+        owners.add(r.uid);
+    }
     for (const key of keys) {
         let owners = occupancy.get(key);
         if (!owners)
@@ -137,6 +176,27 @@ function assertCurrent(p, r) {
     const now = records.get(r.uid);
     return !!now && now.revision === r.revision && near(p, now) && surfaceValid(now) === true;
 }
+function collisionPart(r, block) {
+    return r.kind === 'surface' && collision106ById.has(r.definition) && block.typeId.startsWith(r.definition + '_body_');
+}
+function syncCollision(r) {
+    const bounds = collision106ById.get(r.definition);
+    if (!bounds || r.kind !== 'surface')
+        return;
+    const height = surfaceHeight(safeBlock(r));
+    if (!height)
+        return;
+    const facing = directionByFacing[facingFromYaw(r.yaw ?? yaw[r.direction] ?? 0)];
+    for (const [level, position] of occupiedCells(r).entries()) {
+        const block = safeBlock(r, position);
+        if (!block || !(empty(block) || collisionPart(r, block)))
+            continue;
+        const part = collisionSlice(bounds, height, level) ? collisionPartId(r.definition, height, level) : 'minecraft:air';
+        if (block.typeId !== part || (part !== 'minecraft:air' && block.permutation.getState('minecraft:cardinal_direction') !== facing)) {
+            block.setPermutation(BlockPermutation.resolve(part, part === 'minecraft:air' ? undefined : { 'minecraft:cardinal_direction': facing }));
+        }
+    }
+}
 /** undefined means unloaded; it must never be treated as missing support. */
 function surfaceValid(r) {
     if (r.mount === 'ceiling')
@@ -152,8 +212,8 @@ function surfaceValid(r) {
             return false;
         if (r.nativePending)
             return undefined;
-        const cells = patch090Cells(spec, r.support, r.direction, r.nativeGrid !== 1);
-        let missing = false, invalid = surfaceHeight(b) !== 1;
+        const cells = occupiedCells(r);
+        let missing = false, invalid = false;
         for (const [i, p] of cells.entries()) {
             const part = safeBlock(r, p);
             if (!part) {
@@ -162,13 +222,14 @@ function surfaceValid(r) {
             }
             if (part.typeId !== patch090PartId(spec, nativePartIndex(spec, i, r.nativeFacing === 'reversed', r.direction)) || part.permutation.getState('minecraft:cardinal_direction') !== nativeDirection(r))
                 invalid = true;
-            if (p.y === r.support.y + 1) {
-                const support = safeBlock(r, add(p, { x: 0, y: -1, z: 0 }));
-                if (!support)
-                    missing = true;
-                else if (surfaceHeight(support) !== 1)
-                    invalid = true;
-            }
+        }
+        const wall = tradeById.get(r.definition)?.wallOnly;
+        for (const cell of nativeSupports(r)) {
+            const support = safeBlock(r, cell);
+            if (!support)
+                missing = true;
+            else if (wall ? !isWallSupport(support) : surfaceHeight(support) !== 1)
+                invalid = true;
         }
         return missing ? undefined : !invalid;
     }
@@ -230,7 +291,7 @@ function surfaceValid(r) {
         const b = safeBlock(r, p);
         if (!b)
             return undefined;
-        if (!empty(b))
+        if (!empty(b) && !collisionPart(r, b))
             return false;
     }
     return !overlaps(r);
@@ -239,6 +300,7 @@ export function ceilingSupports(r) { const right = rights[r.direction]; return r
 const placementMessages = {
     unloaded: ['区块尚未加载，请稍后重试。', 'A required chunk is not loaded. Try again shortly.'],
     support: ['缺少支撑，请检查摆件所需的地面、台面或墙面。', 'Missing support. Check the required floor, surface, or wall.'],
+    below: ['天花板下方被占用，请清空悬挂位置。', 'Clear the space below the ceiling.'],
     above: ['上方空间不足。', 'Not enough space above the fixture.'],
     occupied: ['前方被占用，请留出完整摆放空间。', 'Placement space is occupied. Clear the area in front.'],
 };
@@ -248,8 +310,9 @@ function placementAllowed(p, r, supports, validSupport) {
     const cells = positions.map(pos => safeBlock(r, pos));
     const reason = bases.some(b => !b) || cells.some(b => !b) ? 'unloaded'
         : bases.some(b => !validSupport(b)) ? 'support'
-            : !isPanel(r) && cells.some((b, i) => !empty(b) && (r.mount === 'ceiling' || positions[i].y > r.support.y + 1)) ? 'above'
-                : cells.some(b => !empty(b)) || overlaps(r) ? 'occupied' : undefined;
+            : r.mount === 'ceiling' && cells.some(b => !empty(b)) ? 'below'
+                : !isPanel(r) && cells.some((b, i) => !empty(b) && (r.mount === 'ceiling' || positions[i].y > r.support.y + 1)) ? 'above'
+                    : cells.some(b => !empty(b)) || overlaps(r) ? 'occupied' : undefined;
     if (!reason)
         return true;
     const [zh, en] = placementMessages[reason];
@@ -337,7 +400,11 @@ function occupiedCells(r) {
         return applianceCells(r);
     if (r.kind === 'solid090') {
         const spec = patch090ById.get(r.definition);
-        return spec ? patch090Cells(spec, r.support, r.direction, r.nativeGrid !== 1) : [];
+        if (!spec)
+            return [];
+        const wall = tradeById.get(r.definition)?.wallOnly;
+        const base = wall ? add(add(r.support, normals[r.direction]), { x: 0, y: -1, z: 0 }) : r.support;
+        return patch090Cells(spec, base, r.direction, r.nativeGrid !== 1);
     }
     const footprint = patch085MultiGrid.get(r.definition);
     if (footprint) {
@@ -348,6 +415,12 @@ function occupiedCells(r) {
     // Never read every other record's support (possibly unloaded) for an overlap test.
     const count = Math.max(1, Math.ceil(scenarioById.get(r.definition)?.height ?? 1));
     return Array.from({ length: count }, (_, i) => add(r.support, { x: 0, y: i + 1, z: 0 }));
+}
+function nativeSupports(r) {
+    const cells = occupiedCells(r);
+    if (tradeById.get(r.definition)?.wallOnly)
+        return cells.map(p => add(p, normals[r.direction], -1));
+    return cells.filter(p => p.y === r.support.y + 1).map(p => add(p, { x: 0, y: -1, z: 0 }));
 }
 function overlaps(r) {
     return occupiedCells(r).some(p => { for (const uid of occupancy.get(cellKey(r.dimension, p)) ?? [])
@@ -370,12 +443,10 @@ export function adFits(r) {
 function visuals(r) { return dim(r).getEntities({ families: ['mcpe_food_display'], location: r.support, maxDistance: 8 }).filter(e => e.getDynamicProperty('mcpe_food:owner') === r.uid); }
 function visual(r, type, part, index, position, entities) {
     const existing = entities.filter(e => e.isValid && e.getDynamicProperty('mcpe_food:part') === part && e.typeId === type);
-    const fixedLaptop = type === 'mcpe_food:surface_display' && part === 'base' && r.kind === 'surface' && fixedLaptopKeys.has(r.definition.slice('mcpe_food:'.length));
-    const laptopFacing = facingFromYaw(r.yaw ?? yaw[r.direction] ?? 0);
+    const facing = r.wallFace || r.kind === 'digital_ad' ? -(yaw[r.wallFace ?? r.direction] ?? 0) : r.yaw ?? yaw[r.direction] ?? 0;
+    const code = isPanel(r) && type !== 'mcpe_food:advert_display' ? displayFacing(r.wallFace ?? r.direction) : facingFromYaw(facing);
     const found = existing.shift();
-    const entity = found ?? (fixedLaptop
-        ? dim(r).spawnEntity(type, position, { spawnEvent: laptopSpawnEvent(index, laptopFacing) })
-        : dim(r).spawnEntity(type, position));
+    const entity = found ?? dim(r).spawnEntity(type, position, { spawnEvent: laptopSpawnEvent(index, code) });
     if (!found)
         entities.push(entity);
     for (const duplicate of existing)
@@ -398,26 +469,10 @@ function visual(r, type, part, index, position, entities) {
     }
     if (r.kind === 'ad' && entity.getProperty('mcpe_food:size') !== (r.size ?? 0))
         entity.setProperty('mcpe_food:size', r.size ?? 0);
-    // Explicit facing is display-only: saved direction, yaw and revision stay intact.
-    const explicit = !!r.wallFace || r.kind === 'digital_ad' || r.definition === id('supermarket_checkout') || patch072ById.has(r.definition) || patch073ById.has(r.definition) || patch074ById.has(r.definition) || patch080ById.has(r.definition) || patch082ById.has(r.definition) || patch085ById.has(r.definition) || patch090ById.has(r.definition) || r.kind === 'clothing_rack';
-    if (type !== 'mcpe_food:advert_display' && type !== 'mcpe_food:tray_food_display') {
-        const code = fixedLaptop ? laptopFacing : explicit ? (isPanel(r) ? displayFacing(r.wallFace ?? r.direction) : facingFromYaw(r.yaw ?? yaw[r.direction] ?? 0)) : 0;
-        if (entity.getProperty('mcpe_food:display_facing') !== code)
-            entity.setProperty('mcpe_food:display_facing', code);
-    }
-    // Wall meshes use local -Z as their visible front. Native entity yaw turns
-    // clockwise; east/west therefore invert the legacy block-facing table.
-    // Preserve the saved direction/yaw: this is only the display transform.
-    const facing = r.wallFace || r.kind === 'digital_ad' ? -(yaw[r.wallFace ?? r.direction] ?? 0) : r.yaw ?? yaw[r.direction] ?? 0;
-    if (fixedLaptop) {
-        if (!same(entity.location, position))
-            entity.teleport(position);
-        return entity;
-    }
-    if (!found || !same(entity.location, position) || entity.getDynamicProperty('mcpe_food:yaw') !== facing) {
-        entity.teleport(position, { rotation: { x: 0, y: facing } });
-        entity.setDynamicProperty('mcpe_food:yaw', facing);
-    }
+    if (entity.getProperty('mcpe_food:display_facing') !== code)
+        entity.setProperty('mcpe_food:display_facing', code);
+    if (!same(entity.location, position))
+        entity.teleport(position);
     return entity;
 }
 export function synchronize(r) {
@@ -436,6 +491,7 @@ function synchronizeValidated(r) {
         syncSolidSeats(r);
         return;
     }
+    syncCollision(r);
     const wanted = new Set(), entities = visuals(r);
     if (r.mount === 'ceiling') {
         const right = rights[r.direction];
@@ -546,7 +602,7 @@ export function removeDecor(requested, drop) {
     locks.add(r.uid);
     const spawned = [], changed = [];
     try {
-        if (r.kind === 'solid090' && occupiedCells(r).some(p => !safeBlock(r, p)))
+        if ((r.kind === 'solid090' || collision106ById.has(r.definition)) && occupiedCells(r).some(p => !safeBlock(r, p)))
             return;
         if (r.kind === 'appliance') {
             const cells = applianceCells(r);
@@ -572,10 +628,23 @@ export function removeDecor(requested, drop) {
                     const block = safeBlock(r, p);
                     if (block && nativeOwned(spec.key, block.typeId)) {
                         changed.push({ block, permutation: block.permutation });
+                        if (tradeSupportIds.includes(block.typeId)) {
+                            for (const uid of breakOwners.get(cellKey(r.dimension, p)) ?? [])
+                                if (uid !== r.uid)
+                                    dirtyOwners.add(uid);
+                        }
                         block.setPermutation(BlockPermutation.resolve('minecraft:air'));
                     }
                 }
         }
+        if (collision106ById.has(r.definition))
+            for (const p of occupiedCells(r)) {
+                const block = safeBlock(r, p);
+                if (block && collisionPart(r, block)) {
+                    changed.push({ block, permutation: block.permutation });
+                    block.setPermutation(BlockPermutation.resolve('minecraft:air'));
+                }
+            }
         if (r.native && safeBlock(r, anchor(r))?.typeId === id(tray.key))
             safeBlock(r, anchor(r)).setPermutation(BlockPermutation.resolve('minecraft:air'));
         world.setDynamicProperty(storageKey(r));
@@ -987,6 +1056,8 @@ export function nativeTray(block) {
 }
 export function applianceCells(r) { return Array.from({ length: refrigeratorById.get(r.definition)?.height ?? 1 }, (_, i) => add(r.support, { x: 0, y: 1, z: 0 }, i + 1)); }
 function slotVisualIndex(key) {
+    if (tradeById.get(key)?.mount === 'top')
+        return undefined;
     const direct = surfaceIndex.get(key) ?? surfaceIndex.get(id('slot_icon_' + key.replace('mcpe_food:', '')));
     if (direct !== undefined)
         return direct;
@@ -1103,7 +1174,7 @@ async function solid090Interact(p, r) {
         if (token === undefined)
             return;
         try {
-            if (hand && (!hand.isStackableWith(new ItemStack(hand.typeId)) || slotVisualIndex(hand.typeId) === undefined || patch090ById.get(hand.typeId)?.slots || patch090ById.get(hand.typeId)?.kind === 'wall' || [id('asml_lithography'), id(mriKey)].includes(hand.typeId) || spec.key === 'cafe_pastry_case' && !foodById.has(hand.typeId))) {
+            if (hand && (!hand.isStackableWith(new ItemStack(hand.typeId)) || slotVisualIndex(hand.typeId) === undefined || patch090ById.get(hand.typeId)?.slots || patch090ById.get(hand.typeId)?.kind === 'wall' || [id('asml_lithography'), id(mriKey), id('bus_shelter')].includes(hand.typeId) || spec.key === 'cafe_pastry_case' && !foodById.has(hand.typeId))) {
                 io.notify(p, '该物品暂不支持放入此展示柜。', 'This item cannot be displayed here.');
                 return;
             }
@@ -1174,26 +1245,27 @@ async function solid090Interact(p, r) {
             e.teleport(position, { rotation: { x: 0, y: seatYaw(r, i) } });
             if (!e.getComponent('minecraft:rideable')?.addRider(p))
                 e.remove();
-            else
+            else {
                 activeSeats.set(e.id, e);
+                updateSeatHud(p, true);
+            }
             return;
         }
         return;
     }
     await staticMenu(p, r);
 }
-function createSolid090(p, support, definition) {
+function createSolid090(p, support, definition, wallFace) {
     const spec = patch090ById.get(definition), container = io.inventory(p);
-    if (!spec || spec.kind !== 'solid' || !container || !isCreative(p))
+    if (!spec || spec.kind !== 'solid' || !container || !isCreative(p) || !!tradeById.get(definition)?.wallOnly !== !!wallFace)
         return;
     const selected = p.selectedSlotIndex;
     if (container.getItem(selected)?.typeId !== definition)
         return;
     const r = { version: 1, uid: '', revision: 0, dimension: support.dimension.id,
-        support: { ...support.location }, kind: 'solid090', definition, direction: facingPlayer(p.location, support.location, p.getRotation().y), native: false, nativeFacing: 'normal', nativeGrid: 1, slots: Array(spec.slots ?? 0).fill(null) };
+        support: { ...support.location }, kind: 'solid090', definition, direction: wallFace ?? facingPlayer(p.location, support.location, p.getRotation().y), native: false, nativeFacing: 'normal', nativeGrid: 1, slots: Array(spec.slots ?? 0).fill(null) };
     const positions = occupiedCells(r);
-    const supports = positions.filter(pos => pos.y === r.support.y + 1).map(pos => add(pos, { x: 0, y: -1, z: 0 }));
-    if (!near(p, r) || !placementAllowed(p, r, supports, b => surfaceHeight(b) === 1))
+    if (!near(p, r) || !placementAllowed(p, r, nativeSupports(r), wallFace ? isWallSupport : b => surfaceHeight(b) === 1))
         return;
     const blocks = positions.map(pos => safeBlock(r, pos));
     const original = blocks.map(block => block.permutation);
@@ -1321,8 +1393,32 @@ export function handleDecorBlock(event) {
         return true;
     }
     const p = event.player, block = event.block, face = String(event.blockFace).toLowerCase(), c = io.inventory(p), hand = c?.getItem(p.selectedSlotIndex), ad = hand && adById.get(hand.typeId);
-    if (hand && hand.typeId.startsWith('mcpe_food:') && (patch095Keys.has(hand.typeId.slice('mcpe_food:'.length)) || districtKeys.has(hand.typeId.slice('mcpe_food:'.length))) && !isCreative(p)) {
+    if (hand && hand.typeId.startsWith('mcpe_food:') && (patch095Keys.has(hand.typeId.slice('mcpe_food:'.length)) || districtKeys.has(hand.typeId.slice('mcpe_food:'.length)) || tradeById.has(hand.typeId)) && !isCreative(p)) {
         event.cancel = true;
+        return true;
+    }
+    const trade = hand && tradeById.get(hand.typeId);
+    if (trade?.wallOnly) {
+        event.cancel = true;
+        if (event.isFirstEvent && normals[face])
+            run(p, () => createSolid090(p, block, hand.typeId, face));
+        return true;
+    }
+    if (hand && tradeSupportIds.includes(block.typeId) && face === 'up' &&
+        (trade?.mount === 'surface' || (tableItemById.has(hand.typeId) &&
+            !wallById.has(hand.typeId) && !patch090ById.has(hand.typeId) && (scenarioById.get(hand.typeId)?.height ?? 1) <= 1))) {
+        event.cancel = true;
+        if (event.isFirstEvent) {
+            const definition = hand.typeId;
+            run(p, () => {
+                if (io.inventory(p)?.getItem(p.selectedSlotIndex)?.typeId !== definition)
+                    return;
+                if (trade)
+                    createSolid090(p, block, definition);
+                else
+                    createSurface(p, block, definition);
+            });
+        }
         return true;
     }
     if (hand && patch090ById.get(hand.typeId)?.kind === 'solid' && face === 'up') {
@@ -1331,6 +1427,14 @@ export function handleDecorBlock(event) {
             const definition = hand.typeId;
             run(p, () => createSolid090(p, block, definition));
         }
+        return true;
+    }
+    const helperOwner = [...(occupancy.get(cellKey(block.dimension.id, block.location)) ?? [])]
+        .map(uid => records.get(uid)).find(r => r && collisionPart(r, block));
+    if (helperOwner) {
+        event.cancel = true;
+        if (event.isFirstEvent)
+            run(p, () => surfaceInteract(p, copy(helperOwner)));
         return true;
     }
     const solid090 = [...(occupancy.get(cellKey(block.dimension.id, block.location)) ?? [])]
@@ -1484,6 +1588,8 @@ export function loadDecorRecords() {
     records.clear();
     occupancy.clear();
     recordCells.clear();
+    breakOwners.clear();
+    breakCells.clear();
     dirtyOwners.clear();
     recordCursor = records.values();
     const batch = () => {
@@ -1585,8 +1691,12 @@ export function installDecor(adapter) {
             event.cancel = true;
             return;
         }
-        const candidates = [...records.values()].filter(r => r.dimension === event.block.dimension.id && (((r.kind === 'appliance' || r.kind === 'solid090') && occupiedCells(r).some(p => same(p, event.block.location))) || (r.native && same(anchor(r), event.block.location)) || (isPanel(r) && posterCells(r).some(p => same(p, event.block.location)))));
-        const supportLost = [...records.values()].filter(r => !candidates.some(c => c.uid === r.uid) && r.dimension === event.block.dimension.id && (r.mount === 'ceiling' ? ceilingSupports(r).some(p => same(p, event.block.location)) : r.kind === 'solid090' ? occupiedCells(r).some(p => p.y === r.support.y + 1 && same(add(p, { x: 0, y: -1, z: 0 }), event.block.location)) : patch085MultiGrid.has(r.definition) ? multiSupports(r).some(p => same(p, event.block.location)) : same(r.support, event.block.location)));
+        const owners = breakOwners.get(cellKey(event.block.dimension.id, event.block.location));
+        if (!owners)
+            return;
+        const local = Array.from(owners, uid => records.get(uid));
+        const candidates = local.filter(r => r.dimension === event.block.dimension.id && (((r.kind === 'appliance' || r.kind === 'solid090') && occupiedCells(r).some(p => same(p, event.block.location))) || (r.native && same(anchor(r), event.block.location)) || collisionPart(r, event.block) || (isPanel(r) && posterCells(r).some(p => same(p, event.block.location)))));
+        const supportLost = local.filter(r => !candidates.some(c => c.uid === r.uid) && r.dimension === event.block.dimension.id && (r.mount === 'ceiling' ? ceilingSupports(r).some(p => same(p, event.block.location)) : r.kind === 'solid090' ? nativeSupports(r).some(p => same(p, event.block.location)) : patch085MultiGrid.has(r.definition) ? multiSupports(r).some(p => same(p, event.block.location)) : same(r.support, event.block.location)));
         if (!candidates.length && !supportLost.length)
             return;
         if (candidates.some(r => !isPanel(r)))
@@ -1611,7 +1721,16 @@ export function installDecor(adapter) {
             activeSeats.set(entity.id, entity);
         loadedEntities.set(entity.id, entity);
     });
+    world.afterEvents.playerSpawn?.subscribe(({ player }) => updateSeatHud(player, player.getComponent('minecraft:riding')?.entityRidingOn?.typeId === 'mcpe_food:seat090_display'));
     system.runInterval(() => {
+        for (const [uid, p] of seatedPlayers) {
+            if (!p.isValid) {
+                seatedPlayers.delete(uid);
+                continue;
+            }
+            if (p.getComponent('minecraft:riding')?.entityRidingOn?.typeId !== 'mcpe_food:seat090_display')
+                updateSeatHud(p, false);
+        }
         for (const [key, e] of activeSeats) {
             try {
                 if (!e.isValid || !e.getComponent('minecraft:rideable')?.getRiders().length) {

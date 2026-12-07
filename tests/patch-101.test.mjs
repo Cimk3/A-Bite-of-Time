@@ -4,15 +4,17 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {fixedLaptopKeys,laptopSpawnEvent} from '../.build/electronics-catalog.js';
 import {surfaceIndex} from '../.build/decor-catalog.js';
+import {refresh096Block,expectedSharedOutputChange} from './patch-096-scope.mjs';
+import {refresh096Visual} from './patch-096-scope.mjs';
 import {modelBounds} from '../tools/detail-art.mjs';
 
 const root='packs/FoodAndTable_';
 const read=path=>JSON.parse(readFileSync(path,'utf8'));
 const mesh=key=>read(root+'RP/models/entity/mcpe_food/surface_'+key+'.geo.json')['minecraft:geometry'][0].bones.flatMap(b=>b.cubes??[]);
-const revisedKeys=new Set([...fixedLaptopKeys,'asml_lithography','hotel_wall_hairdryer','store_drink_cooler']);
+const revisedKeys=new Set([...fixedLaptopKeys,'ft_government_desktop','ft_government_all_in_one','ft_government_ultrabook_open','ft_master_open','ft_ideabook_p1_open','ft_b1_open','legion_laptop_open','macbook_air_m5_open','asml_lithography','hotel_wall_hairdryer','store_drink_cooler']);
 function appearanceChange(file){
  if(!/^(models|textures)\//.test(file))return false;
- const name=file.split('/').at(-1).replace(/(?:\.geo\.json|\.png)$/,'').replace(/_mer$/,'').replace(/^(surface_|device_|patch090_|patch100_)/,'');
+ const name=file.split('/').at(-1).replace(/(?:\.geo\.json|\.png)$/,'').replace(/_mer$/,'').replace(/^(surface_|device_|patch090_|patch072_|patch073_|patch100_)/,'');
  return revisedKeys.has(name);
 }
 
@@ -23,8 +25,9 @@ test('1.0.1 keeps the released 1.0.0 definitions and unrelated assets byte-ident
   const manifest=read(dir+'manifest.json');
   assert.deepEqual([manifest.header.uuid,...manifest.modules.map(m=>m.uuid)],uuids);
   for(const [file,digest] of Object.entries(files)){
-   if(pack==='BP'&&['functions/mcpe_food/build_info.mcfunction','blocks/hotel_wall_hairdryer.json'].includes(file))continue;
-   if(pack==='RP'&&appearanceChange(file))continue;
+   if(pack==='BP'&&['functions/mcpe_food/transit_equipment.mcfunction','functions/mcpe_food/build_info.mcfunction','blocks/hotel_wall_hairdryer.json'].includes(file))continue;
+   if(pack==='BP'&&refresh096Block(file))continue;
+   if(pack==='RP'&&(appearanceChange(file)||refresh096Visual(file)||expectedSharedOutputChange(file)))continue;
    assert.equal(createHash('sha256').update(readFileSync(dir+file)).digest('hex'),digest,pack+'/'+file);
   }
  }

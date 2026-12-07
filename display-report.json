@@ -1,7 +1,7 @@
 {
   "advertisements": 23,
   "advertisementSizes": 69,
-  "surfaceDefinitions": 756,
+  "surfaceDefinitions": 766,
   "trayFoods": 73,
   "trayCubes": 65,
   "maxMiniCubes": 43,
@@ -1714,7 +1714,7 @@
     },
     {
       "key": "surface_silver_laptop_open",
-      "cubes": 138,
+      "cubes": 18,
       "resolution": 128
     },
     {
@@ -1724,7 +1724,7 @@
     },
     {
       "key": "surface_gaming_laptop_open",
-      "cubes": 149,
+      "cubes": 20,
       "resolution": 128
     },
     {
@@ -1734,7 +1734,7 @@
     },
     {
       "key": "surface_thinkpad_open",
-      "cubes": 142,
+      "cubes": 22,
       "resolution": 128
     },
     {
@@ -1744,7 +1744,7 @@
     },
     {
       "key": "surface_macbook_open",
-      "cubes": 138,
+      "cubes": 18,
       "resolution": 128
     },
     {
@@ -1759,7 +1759,7 @@
     },
     {
       "key": "surface_server_cabinet",
-      "cubes": 39,
+      "cubes": 75,
       "resolution": 128
     },
     {
@@ -1824,7 +1824,7 @@
     },
     {
       "key": "surface_thinkbook16_plus_open",
-      "cubes": 156,
+      "cubes": 20,
       "resolution": 128
     },
     {
@@ -2474,12 +2474,12 @@
     },
     {
       "key": "surface_four_bay_nas",
-      "cubes": 33,
+      "cubes": 52,
       "resolution": 128
     },
     {
       "key": "surface_tower_ups",
-      "cubes": 8,
+      "cubes": 34,
       "resolution": 128
     },
     {
@@ -2509,7 +2509,7 @@
     },
     {
       "key": "surface_ecg_machine",
-      "cubes": 18,
+      "cubes": 38,
       "resolution": 128
     },
     {
@@ -2529,7 +2529,7 @@
     },
     {
       "key": "surface_arcade_cabinet",
-      "cubes": 29,
+      "cubes": 44,
       "resolution": 128
     },
     {
@@ -2544,7 +2544,7 @@
     },
     {
       "key": "surface_atm_terminal",
-      "cubes": 15,
+      "cubes": 26,
       "resolution": 128
     },
     {
@@ -2559,7 +2559,7 @@
     },
     {
       "key": "surface_ai_inference_workstation",
-      "cubes": 21,
+      "cubes": 41,
       "resolution": 128
     },
     {
@@ -2569,7 +2569,7 @@
     },
     {
       "key": "surface_ai_compute_rack",
-      "cubes": 52,
+      "cubes": 83,
       "resolution": 128
     },
     {
@@ -2589,12 +2589,12 @@
     },
     {
       "key": "surface_front_load_washer",
-      "cubes": 85,
+      "cubes": 96,
       "resolution": 128
     },
     {
       "key": "surface_floor_air_conditioner",
-      "cubes": 16,
+      "cubes": 36,
       "resolution": 128
     },
     {
@@ -2604,7 +2604,7 @@
     },
     {
       "key": "surface_air_purifier",
-      "cubes": 23,
+      "cubes": 39,
       "resolution": 128
     },
     {
@@ -2634,7 +2634,7 @@
     },
     {
       "key": "surface_teaching_lectern",
-      "cubes": 7,
+      "cubes": 26,
       "resolution": 128
     },
     {
@@ -2734,17 +2734,17 @@
     },
     {
       "key": "surface_ft_government_desktop",
-      "cubes": 44,
+      "cubes": 60,
       "resolution": 128
     },
     {
       "key": "surface_ft_government_all_in_one",
-      "cubes": 36,
+      "cubes": 46,
       "resolution": 128
     },
     {
       "key": "surface_ft_government_ultrabook_open",
-      "cubes": 36,
+      "cubes": 44,
       "resolution": 128
     },
     {
@@ -2754,7 +2754,7 @@
     },
     {
       "key": "surface_upright_archive_cabinet",
-      "cubes": 14,
+      "cubes": 23,
       "resolution": 128
     },
     {
@@ -2809,52 +2809,52 @@
     },
     {
       "key": "surface_electrical_distribution_cabinet",
-      "cubes": 19,
+      "cubes": 30,
       "resolution": 128
     },
     {
       "key": "surface_dry_type_transformer",
-      "cubes": 33,
+      "cubes": 62,
       "resolution": 128
     },
     {
       "key": "surface_standby_generator",
-      "cubes": 20,
-      "resolution": 128
-    },
-    {
-      "key": "surface_cable_reel",
       "cubes": 39,
       "resolution": 128
     },
     {
+      "key": "surface_cable_reel",
+      "cubes": 44,
+      "resolution": 128
+    },
+    {
       "key": "surface_electrician_toolbox",
-      "cubes": 8,
+      "cubes": 21,
       "resolution": 128
     },
     {
       "key": "surface_wall_electric_meter",
-      "cubes": 12,
+      "cubes": 21,
       "resolution": 128
     },
     {
       "key": "surface_insulator_display",
-      "cubes": 127,
+      "cubes": 131,
       "resolution": 128
     },
     {
       "key": "surface_field_news_camera",
-      "cubes": 25,
+      "cubes": 59,
       "resolution": 128
     },
     {
       "key": "surface_studio_news_camera",
-      "cubes": 12,
+      "cubes": 26,
       "resolution": 128
     },
     {
       "key": "surface_news_microphone_stand",
-      "cubes": 9,
+      "cubes": 12,
       "resolution": 128
     },
     {
@@ -2864,7 +2864,7 @@
     },
     {
       "key": "surface_news_teleprompter",
-      "cubes": 7,
+      "cubes": 33,
       "resolution": 128
     },
     {
@@ -2889,7 +2889,7 @@
     },
     {
       "key": "surface_military_police_cabinet",
-      "cubes": 20,
+      "cubes": 29,
       "resolution": 128
     },
     {
@@ -2914,27 +2914,27 @@
     },
     {
       "key": "surface_wall_electric_meter_wall",
-      "cubes": 12,
+      "cubes": 21,
       "resolution": 128
     },
     {
       "key": "surface_laboratory_centrifuge",
-      "cubes": 19,
+      "cubes": 37,
       "resolution": 128
     },
     {
       "key": "surface_laboratory_incubator",
-      "cubes": 32,
+      "cubes": 49,
       "resolution": 128
     },
     {
       "key": "surface_laboratory_cloud_storage_array",
-      "cubes": 36,
+      "cubes": 67,
       "resolution": 128
     },
     {
       "key": "surface_open_reel_tape_recorder",
-      "cubes": 46,
+      "cubes": 66,
       "resolution": 128
     },
     {
@@ -2974,37 +2974,37 @@
     },
     {
       "key": "surface_icu_ecmo",
-      "cubes": 43,
+      "cubes": 64,
       "resolution": 128
     },
     {
       "key": "surface_icu_ventilator",
-      "cubes": 41,
+      "cubes": 63,
       "resolution": 128
     },
     {
       "key": "surface_icu_crrt",
-      "cubes": 47,
+      "cubes": 71,
       "resolution": 128
     },
     {
       "key": "surface_icu_iabp",
-      "cubes": 34,
+      "cubes": 58,
       "resolution": 128
     },
     {
       "key": "surface_icu_manual_defibrillator",
-      "cubes": 20,
+      "cubes": 40,
       "resolution": 128
     },
     {
       "key": "surface_icu_high_flow_oxygen",
-      "cubes": 30,
+      "cubes": 46,
       "resolution": 128
     },
     {
       "key": "surface_icu_portable_suction",
-      "cubes": 22,
+      "cubes": 35,
       "resolution": 128
     },
     {
@@ -3024,7 +3024,7 @@
     },
     {
       "key": "surface_icu_emergency_cart",
-      "cubes": 33,
+      "cubes": 41,
       "resolution": 128
     },
     {
@@ -3785,6 +3785,56 @@
     {
       "key": "surface_street_waste_station",
       "cubes": 25,
+      "resolution": 128
+    },
+    {
+      "key": "surface_bus_shelter",
+      "cubes": 23,
+      "resolution": 128
+    },
+    {
+      "key": "surface_bus_stop_sign",
+      "cubes": 5,
+      "resolution": 128
+    },
+    {
+      "key": "surface_cycle_repair_post",
+      "cubes": 10,
+      "resolution": 128
+    },
+    {
+      "key": "surface_cycle_parking_rack",
+      "cubes": 146,
+      "resolution": 128
+    },
+    {
+      "key": "surface_fire_dispatch_desk",
+      "cubes": 6,
+      "resolution": 128
+    },
+    {
+      "key": "surface_laundry_folding_table",
+      "cubes": 6,
+      "resolution": 128
+    },
+    {
+      "key": "surface_laundry_pickup_counter",
+      "cubes": 11,
+      "resolution": 128
+    },
+    {
+      "key": "surface_repair_workbench",
+      "cubes": 6,
+      "resolution": 128
+    },
+    {
+      "key": "surface_repair_parts_cabinet",
+      "cubes": 13,
+      "resolution": 128
+    },
+    {
+      "key": "surface_repair_service_counter",
+      "cubes": 11,
       "resolution": 128
     },
     {
@@ -4714,5 +4764,5 @@
     }
   ],
   "entityTypes": 5,
-  "entityTextureSets": 594
+  "entityTextureSets": 601
 }

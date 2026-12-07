@@ -1,3 +1,4 @@
+export const HudElement={HorseHealth:10},HudVisibility={Hide:0,Reset:1};
 export const state={components:new Map(),queue:[],responses:[],forms:[],interact:undefined,leave:undefined,entityInteract:undefined,breakBlock:undefined,hitEntity:undefined,entityLoad:undefined,intervals:[],dimensions:new Map(),properties:new Map()};
 export const GameMode={Creative:'Creative',Survival:'Survival',Spectator:'Spectator'};
 export class ItemStack{
@@ -67,7 +68,8 @@ export class FakeBlock{
 }
 let playerSerial=0;
 export class FakePlayer{
-  constructor(dimension){this.id=`player-${++playerSerial}`;this.typeId='minecraft:player';this.isValid=true;this.isSneaking=false;this.dimension=dimension;this.location={x:.5,y:1,z:.5};this.container=new FakeContainer();this.selectedSlotIndex=0;this.actions=[];this.tags=new Set();this.mode=GameMode.Survival;this.onScreenDisplay={setActionBar:s=>this.actions.push(s)};}
+  constructor(dimension){this.id=`player-${++playerSerial}`;this.typeId='minecraft:player';this.isValid=true;this.isSneaking=false;this.dimension=dimension;this.location={x:.5,y:1,z:.5};this.container=new FakeContainer();this.selectedSlotIndex=0;this.actions=[];this.tags=new Set();this.mode=GameMode.Survival;this.dynamic=new Map();this.hiddenHud=new Set();this.onScreenDisplay={getHiddenHudElements:()=>[...this.hiddenHud],setHudVisibility:(mode,elements)=>elements.forEach(k=>mode===0?this.hiddenHud.add(k):this.hiddenHud.delete(k)),setActionBar:s=>this.actions.push(s)};}
+  getDynamicProperty(k){return this.dynamic.get(k);}setDynamicProperty(k,v){if(v===undefined)this.dynamic.delete(k);else this.dynamic.set(k,v);}
   getComponent(name){return name==='minecraft:inventory'?{container:this.container}:undefined;}
   inputInfo={getMovementVector:()=>this.movement??{x:0,y:0}};
   getHeadLocation(){return {...this.location,y:this.location.y+1.62};}

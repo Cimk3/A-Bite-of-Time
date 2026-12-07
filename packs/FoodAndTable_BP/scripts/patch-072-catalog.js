@@ -1,3 +1,4 @@
+import { transitProps } from './patch-100-catalog.js';
 /** Append-only 0.7.2 batch. Clothing IDs are inventory content, never armor. */
 const prop = (key, zh, en, group, height = 1, wallOnly = false) => ({ key, zh, en, group, height, wallOnly, placementFront: 0 });
 export const patch072Props = [
@@ -39,5 +40,5 @@ export const patch072Screens = new Set(['transit_ticket_gate', 'platform_informa
 export const patch072Groups = [
     { key: 'clothing_fixtures', zh: '服装店·展示设施', en: 'Clothing Store Fixtures', items: patch072Props.filter(d => d.group === 'clothing_fixtures') },
     { key: 'clothing_items', zh: '服装店·服装', en: 'Clothing Store Clothing', items: clothingItems },
-    { key: 'transit_equipment', zh: '交通站务', en: 'Transit Equipment', items: patch072Props.filter(d => d.group === 'transit_equipment') }
+    { key: 'transit_equipment', zh: '交通站务', en: 'Transit Equipment', items: [...patch072Props.filter(d => d.group === 'transit_equipment'), ...transitProps] }
 ];

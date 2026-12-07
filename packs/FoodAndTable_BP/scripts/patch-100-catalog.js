@@ -30,6 +30,13 @@ export const districtProps = rows.map(([key, zh, en, group, kind, size]) => ({
     wallOnly: kind === 'wall', placementFront: 0,
     footprint: size[0] > 1 ? { width: size[0], depth: size[1] } : undefined,
 }));
-export const districtKeys = new Set(districtProps.map(d => d.key));
-export const districtGlassKeys = new Set(['store_drink_cooler', 'store_hot_display']);
+export const transitProps = [
+    { key: 'bus_shelter', zh: '公交候车亭', en: 'Bus Shelter', size: [4, 2, 3] },
+    { key: 'bus_stop_sign', zh: '双面公交站牌', en: 'Double-sided Bus Stop Sign', size: [1, 1, 3] },
+    { key: 'cycle_repair_post', zh: '自行车维修柱', en: 'Cycle Repair Stand', size: [1, 1, 2] },
+    { key: 'cycle_parking_rack', zh: '自行车停放架（带车）', en: 'Cycle Rack with Bicycle', size: [2, 2, 1] },
+].map(d => ({ ...d, size: d.size, kind: 'solid', group: 'transit_equipment', footprint: undefined, height: Math.ceil(d.size[2]), placementFront: 0, wallOnly: false }));
+export const allDistrictProps = [...districtProps, ...transitProps];
+export const districtKeys = new Set(allDistrictProps.map(d => d.key));
+export const districtGlassKeys = new Set(['bus_shelter', 'store_drink_cooler', 'store_hot_display']);
 export const deskLampKey = 'bookshop_desk_lamp';

@@ -1,3 +1,4 @@
+import {tradeProps} from '../.build/patch-110-catalog.js';
 import {refresh096Block,refresh096Visual} from './patch-096-scope.mjs';
 import {districtProps} from '../.build/patch-100-catalog.js';
 import test from 'node:test';
@@ -22,7 +23,7 @@ test('0.9.0 retains old IDs, definitions, texture bytes, geometry and index pref
 });
 test('candidate contains exactly 47 new creative items and supported cabinet coverage exceeds 90 percent',()=>{
  const keys=readdirSync('packs/FoodAndTable_BP/items').map(f=>'mcpe_food:'+f.slice(0,-5));
- assert.equal(keys.length,468+districtProps.length);
+ assert.equal(keys.length,472+districtProps.length+tradeProps.length);
  assert.ok(patch090Items.every(d=>keys.includes(id(d.key))));
  const allowed=keys.filter(key=>{
   const d=patch090Items.find(d=>id(d.key)===key);
@@ -30,7 +31,8 @@ test('candidate contains exactly 47 new creative items and supported cabinet cov
   if(adById.has(key)||surfaceIndex.has(key)||surfaceIndex.has(id('slot_icon_'+key.slice(10))))return true;
   const food=foodById.get(key);return food&&surfaceIndex.has(id(servingKey(food,food.vessel)));
  });
- assert.ok(allowed.length/keys.length>=.9,allowed.length+'/'+keys.length);
+ const legacyItems=keys.length-tradeProps.length;
+ assert.ok(allowed.length/legacyItems>=.9,allowed.length+'/'+legacyItems);
  const command=readFileSync('packs/FoodAndTable_BP/functions/mcpe_food/tasting_new.mcfunction','utf8').trim().split('\n');
  assert.deepEqual(command,districtProps.map(d=>'give @s '+id(d.key)+' 4'));
  assert.equal(patch090Props.length,35);

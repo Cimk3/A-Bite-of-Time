@@ -44,8 +44,8 @@ export function merPixels(key, paletteLength) {
   return data;
 }
 export const merAtlas = (key, paletteLength) => png(64, 64, merPixels(key, paletteLength));
-export function blockTextureSet(key) {
-  return { format_version: '1.21.30', 'minecraft:texture_set': { color: key, metalness_emissive_roughness: `${key}_mer` } };
+export function blockTextureSet(key,merKey=`${key}_mer`) {
+  return { format_version: '1.21.30', 'minecraft:texture_set': { color: key, metalness_emissive_roughness: merKey } };
 }
 export function itemTextureSet(key) {
   // Inventory art already contains isometric shading; keep the flat item matte.

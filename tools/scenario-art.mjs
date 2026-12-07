@@ -1,8 +1,12 @@
+import {detail106,lectern106} from './patch-106-art.mjs';
 /** Original modeled silhouettes and authored UV islands for static scene devices. */
 import {canvas,rect,text,png} from './art.mjs';
 import {disc,ring,pruneFaces} from './detail-art.mjs';
 import {scenarioScreens,scenarioById} from '../.build/scenario-catalog.js';
 export function scenarioCubes(key,wall=false){
+ return detail106(key,base106Cubes(key,wall),[[99,63],[99,73],[99,83]]);
+}
+function base106Cubes(key,wall=false){
  const a=[],put=(x,y,z,w,h,d,c=0)=>{const b={origin:[x,y,z],size:[w,h,d],color:c,material:'ware'};a.push(b);return b;};
  const round=(x,y,z,r,h,c=0)=>disc(a,x,y,z,r,r,h,c,'ware',16);
  const panel=(x,y,z,w,h)=>{const b=put(x,y,z,w,h,.06,1);b.uv={south:{uv:[0,0],uv_size:[96,56],material_instance:'ware'}};return b;};
@@ -59,7 +63,7 @@ export function scenarioCubes(key,wall=false){
  case 'rice_cooker':round(0,0,0,3.5,.5,1);round(0,.5,0,3.5,3.8,0);round(0,4.3,0,3.4,.4,2);put(-1,4.7,-.5,2,.5,1,1);put(-1.5,1,3.1,3,1,.4,2);break;
  case 'dishwasher':cabinet(12,12,10);put(-5.5,10,5.18,11,1.5,.15,1);put(-4.5,8.8,5.4,9,.4,.4,2);buttons(-3,10.4,5.4,7);break;
  case 'electronic_whiteboard':monitor(-7,1,0,14,10);put(-6.5,.7,.5,13,.2,.7,2);put(3,.95,.7,2,.1,.15,4);break;
- case 'teaching_lectern':cabinet(15,12,9);put(-7,15,-5,14,.5,10,5);monitor(-4.5,15.6,-2,7,4);put(5,15.5,0,.18,5,.18,1);put(4.6,20,0,1,.4,.5,1);break;
+ case 'teaching_lectern':lectern106(put);break;
  case 'document_camera':put(-4,0,-3,8,.4,6,0);put(2,.4,-2,.5,8,.5,2);put(-1.5,8.4,-2,4,.5,.5,2);put(-2,8,-2.5,1.7,.8,1.5,1);put(-3,.41,-1.8,5,.03,3.8,3);break;
  default:throw Error('Unknown scenario model '+key);
  }

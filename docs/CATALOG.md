@@ -1,4 +1,4 @@
-# 1.0.1 菜品与器皿索引
+# 1.1.1 菜品与器皿索引
 
 106 种可食成品，8 种不可食展示配菜，2 款静态铜锅，15 种餐具，3 款酒瓶摆件。新增内容通过创造物品栏或分组试用命令获取。
 
@@ -642,3 +642,36 @@
 - 外卖打包袋 / mcpe_food:street_takeaway_bag / 1×1×1
 - 雨伞架 / mcpe_food:street_umbrella_stand / 1×1×1
 - 四分类垃圾桶 / mcpe_food:street_waste_station / 2×1×1
+
+## 1.0.5 交通站务
+
+- 公交候车亭 / mcpe_food:bus_shelter / 4×2×3
+- 双面公交站牌 / mcpe_food:bus_stop_sign / 1×1×3
+- 自行车维修柱 / mcpe_food:cycle_repair_post / 1×1×2
+- 自行车停放架（带车） / mcpe_food:cycle_parking_rack / 2×2×1
+
+## 1.1.0 消防救援、洗衣店与维修店
+
+- 消防栓 / mcpe_food:fire_hydrant / 1×1×1
+- 灭火器 / mcpe_food:fire_extinguisher / 1×1×1
+- 消防水带箱 / mcpe_food:fire_hose_cabinet / 1×1×1
+- 消防斧与工具架 / mcpe_food:fire_axe_rack / 1×1×2
+- 消防头盔和装备柜 / mcpe_food:fire_gear_locker / 1×1×2
+- 空气呼吸器 / mcpe_food:fire_air_pack / 1×1×1
+- 火警按钮 / mcpe_food:fire_alarm_button / 1×1×1
+- 警铃 / mcpe_food:fire_alarm_bell / 1×1×1
+- 出警信息屏 / mcpe_food:fire_dispatch_screen / 2×1×1
+- 消防接警台 / mcpe_food:fire_dispatch_desk / 2×1×1
+- 商用滚筒洗衣机 / mcpe_food:commercial_washer / 1×1×1
+- 商用烘干机 / mcpe_food:commercial_dryer / 1×1×1
+- 洗衣液货架 / mcpe_food:detergent_shelf / 1×1×2
+- 折衣台 / mcpe_food:laundry_folding_table / 2×1×1
+- 取衣柜台 / mcpe_food:laundry_pickup_counter / 2×1×1
+- 熨斗 / mcpe_food:laundry_iron / 1×1×1
+- 工具墙 / mcpe_food:repair_tool_wall / 2×1×1
+- 维修工作台 / mcpe_food:repair_workbench / 2×1×1
+- 零件柜 / mcpe_food:repair_parts_cabinet / 1×1×1
+- 轮胎架 / mcpe_food:repair_tire_rack / 2×1×2
+- 千斤顶 / mcpe_food:repair_floor_jack / 1×1×1
+- 诊断仪 / mcpe_food:repair_scanner / 1×1×1
+- 维修接待台 / mcpe_food:repair_service_counter / 2×1×1
