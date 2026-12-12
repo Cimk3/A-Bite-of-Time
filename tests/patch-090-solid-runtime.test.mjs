@@ -36,8 +36,12 @@ test('complete models keep one correctly centred whole display across four direc
  for(const key of wholeSceneKeys)for(const [dir,n] of Object.entries({north:{x:0,z:-1},south:{x:0,z:1},east:{x:1,z:0},west:{x:-1,z:0}})){
   const {dimension,player}=setup();player.location={x:.5+n.x*3,y:1,z:.5+n.z*3};
   for(let x=-7;x<=7;x++)for(let z=-7;z<=7;z++)dimension.put('minecraft:stone',{x,y:0,z});
-  await place(player,dimension.getBlock({x:0,y:0,z:0}),key);
-  const [r]=records(),spec=patch090ById.get('mcpe_food:'+key),cells=patch090Cells(spec,r.support,dir);
+  if(patch090ById.get('mcpe_food:'+key).wallOnly){
+   for(let i=-3;i<=3;i++)dimension.put('minecraft:stone',{x:n.z*i,y:1,z:n.x*i});
+   player.container.setItem(0,new ItemStack('mcpe_food:'+key));
+   interact(player,dimension.getBlock({x:0,y:1,z:0}),true,dir);await tick();
+  }else await place(player,dimension.getBlock({x:0,y:0,z:0}),key);
+  const [r]=records(),spec=patch090ById.get('mcpe_food:'+key),cells=patch090Cells(spec,spec.wallOnly?{x:n.x,y:0,z:n.z}:r.support,dir);
   const check=()=>{
    const es=dimension.getEntities();assert.equal(es.length,1,key+' '+dir);const e=es[0];assert.equal(e.getDynamicProperty('mcpe_food:part'),'whole');
    assert.deepEqual(e.location,{x:(Math.min(...cells.map(p=>p.x))+Math.max(...cells.map(p=>p.x)))/2+.5,y:1,z:(Math.min(...cells.map(p=>p.z))+Math.max(...cells.map(p=>p.z)))/2+.5});

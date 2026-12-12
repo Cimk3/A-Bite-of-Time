@@ -1,3 +1,5 @@
+import {cityDisplayKeys} from '../.build/patch-120-catalog.js';
+import {cityArt} from './patch-120-art.mjs';
 import {fixedLaptopKeys,laptopSpawnEvent} from '../.build/electronics-catalog.js';
 import {districtKeys,districtGlassKeys} from '../.build/patch-100-catalog.js';
 import {districtCubes} from './patch-100-art.mjs';
@@ -67,9 +69,9 @@ export function buildDisplays({root,BP,RP,json,write,icon,item,localize,modelRec
   const definitions=[];
   for(const d of surfaceVisuals){
     const isWorktop=tradeWorktopKeys.has(d.key);
-    const slots=isWorktop?{ware:'trade110_'+d.group}:modelRecords.find(r=>r.key===d.key)?.slots;
+    const slots=cityDisplayKeys.has(d.key)?{ware:'city120_'+d.key}:isWorktop?{ware:'trade110_'+d.group}:modelRecords.find(r=>r.key===d.key)?.slots;
     if(!slots)throw new Error(`Missing surface geometry ${d.key}`);
-    const source=isWorktop?detailGeometry(d.key,tradeArt(d.key).cubes):
+    const source=cityDisplayKeys.has(d.key)?detailGeometry(d.key,cityArt(d.key).cubes):isWorktop?detailGeometry(d.key,tradeArt(d.key).cubes):
       JSON.parse(readFileSync(path.join(RP,`models/blocks/mcpe_food/${d.key}.geo.json`),'utf8'));
     const original=source['minecraft:geometry'][0];
     const cubes=original.bones.flatMap(b=>b.cubes??[]),bones=['food','ware'].map(name=>({name,pivot:[0,0,0],cubes:cubes.filter(c=>Object.values(c.uv)[0]?.material_instance===name)}));

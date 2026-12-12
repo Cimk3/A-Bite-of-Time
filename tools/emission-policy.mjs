@@ -1,3 +1,4 @@
+import {screenRegion} from './patch-120-art.mjs';
 import {districtKeys,deskLampKey} from '../.build/patch-100-catalog.js';
 import {refreshed096Keys} from '../.build/patch-096-catalog.js';
 import {screen096Keys} from './patch-096-art.mjs';
@@ -16,6 +17,14 @@ import {scenarioScreens} from '../.build/scenario-catalog.js';
 import {electronics} from '../.build/electronics-catalog.js';
 const devices=new Map(electronics.map(d=>[`device_${d.key}`,d]));
 export function emissionIsValid(image,colorKey){
+  if(colorKey.startsWith('city120_')){
+    const region=screenRegion(colorKey.slice(8));
+    return image.width===128&&image.height===128&&image.pixels.every((v,i)=>{
+      if(i%4!==1||!v)return true;
+      const x=(i>>2)%128,y=i>>9;
+      return region&&v<=24&&x>=2&&x<2+region[0]&&y>=34&&y<34+region[1];
+    });
+  }
   if(/^trade110_(fire_rescue|laundry_shop|repair_shop)$/.test(colorKey)){
     return image.width===128&&image.height===128&&image.pixels.every((value,index)=>{
       if(index%4!==1||value===0)return true;

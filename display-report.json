@@ -1,7 +1,7 @@
 {
   "advertisements": 23,
   "advertisementSizes": 69,
-  "surfaceDefinitions": 766,
+  "surfaceDefinitions": 779,
   "trayFoods": 73,
   "trayCubes": 65,
   "maxMiniCubes": 43,
@@ -3838,6 +3838,71 @@
       "resolution": 128
     },
     {
+      "key": "surface_market_rack",
+      "cubes": 74,
+      "resolution": 128
+    },
+    {
+      "key": "surface_snack_rack",
+      "cubes": 186,
+      "resolution": 128
+    },
+    {
+      "key": "surface_drink_chiller",
+      "cubes": 121,
+      "resolution": 128
+    },
+    {
+      "key": "surface_chest_freezer",
+      "cubes": 22,
+      "resolution": 128
+    },
+    {
+      "key": "surface_produce_stand",
+      "cubes": 139,
+      "resolution": 128
+    },
+    {
+      "key": "surface_self_checkout",
+      "cubes": 39,
+      "resolution": 128
+    },
+    {
+      "key": "surface_media_lectern",
+      "cubes": 68,
+      "resolution": 128
+    },
+    {
+      "key": "surface_smart_board",
+      "cubes": 20,
+      "resolution": 128
+    },
+    {
+      "key": "surface_library_kiosk",
+      "cubes": 31,
+      "resolution": 128
+    },
+    {
+      "key": "surface_chalk_board",
+      "cubes": 18,
+      "resolution": 128
+    },
+    {
+      "key": "surface_flight_board",
+      "cubes": 15,
+      "resolution": 128
+    },
+    {
+      "key": "surface_checkin_kiosk",
+      "cubes": 37,
+      "resolution": 128
+    },
+    {
+      "key": "surface_public_totem",
+      "cubes": 20,
+      "resolution": 128
+    },
+    {
       "key": "mini_kung_pao_chicken",
       "cubes": 31,
       "resolution": 128
@@ -4764,5 +4829,5 @@
     }
   ],
   "entityTypes": 5,
-  "entityTextureSets": 601
+  "entityTextureSets": 614
 }

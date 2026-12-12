@@ -1,4 +1,4 @@
-import {readFileSync,readdirSync,mkdirSync,copyFileSync} from 'node:fs';
+import {readFileSync,readdirSync,mkdirSync,copyFileSync,statSync} from 'node:fs';
 import {writeOutput as writeFileSync} from './fs-output.mjs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -16,6 +16,13 @@ const outputs=new Map([
   [`${brand}_BP-${version}.mcpack`,behavior],[`${brand}_RP-${version}.mcpack`,resource],
   [`${brand}-${version}.mcaddon`,zip([['FoodAndTable_BP.mcpack',behavior],['FoodAndTable_RP.mcpack',resource]])]
 ]);
+// Keep byte counts exact after an incremental script-only rebuild.
+const storage=JSON.parse(readFileSync('storage-report.json','utf8'));
+const bpBytes=tree(path.join(root,'packs/FoodAndTable_BP')).reduce((n,f)=>n+statSync(f).size,0);
+storage.current.beforeBytes+=bpBytes-storage.current.bpBytes;
+storage.current.bpBytes=bpBytes;
+storage.current.addonBytes=outputs.get(`${brand}-${version}.mcaddon`).length;
+writeFileSync('storage-report.json',JSON.stringify(storage,null,2)+'\n');
 const sourceFiles=['AGENTS.md','package.json','package-lock.json','tsconfig.json','README.md','LICENSE','storage-report.json','build-report.json','validation-report.json','upgrade-report.json',...['src','tools','tests','assets','docs','previews'].flatMap(folder=>tree(path.join(root,folder)).map(file=>path.relative(root,file)))];
 outputs.set(`${brand}-source-${version}.zip`,zip(sourceFiles.sort().map(file=>[file.split(path.sep).join('/'),readFileSync(path.join(root,file))])));
 const checksums=[];

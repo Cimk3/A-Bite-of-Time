@@ -1,0 +1,34 @@
+export const cityGroups = [
+    ['supermarket', '超市', 'Supermarket'],
+    ['education', '教育', 'Education'],
+    ['civil_aviation', '民航与机场', 'Civil Aviation & Airports'],
+];
+const groups = [...cityGroups.map(g => g[0]), 'chinese', 'electrical_equipment'];
+const rows = [
+    ['market_rack', '普通货架', 'Grocery Shelving', 0, 2, 2, 'floor'],
+    ['snack_rack', '零食货架', 'Snack Shelving', 0, 2, 2, 'floor'],
+    ['drink_chiller', '立式饮料冷藏柜', 'Upright Drinks Chiller', 0, 1, 2, 'floor'],
+    ['chest_freezer', '卧式冷冻柜', 'Chest Freezer', 0, 2, 1, 'floor'],
+    ['produce_stand', '水果蔬菜柜', 'Fruit and Vegetable Stand', 0, 2, 1, 'floor'],
+    ['self_checkout', '自助收银机', 'Self Checkout', 0, 1, 2, 'floor'],
+    ['market_scale', '电子秤', 'Electronic Scale', 0, 1, 1, 'surface'],
+    ['shopping_cart', '购物车', 'Shopping Cart', 0, 1, 1, 'floor'],
+    ['media_lectern', '多媒体讲台', 'Multimedia Lectern', 1, 1, 2, 'floor'],
+    ['smart_board', '智能电子黑板', 'Smart Board', 1, 3, 1, 'wall'],
+    ['library_kiosk', '图书馆自助借还终端', 'Library Self Service', 1, 1, 2, 'floor'],
+    ['chalk_board', '普通黑板', 'Chalkboard', 1, 3, 1, 'wall'],
+    ['flight_board', '航班动态显示屏', 'Flight Information Display', 2, 2, 1, 'wall'],
+    ['checkin_kiosk', '自助值机终端', 'Self Check-in Kiosk', 2, 1, 2, 'floor'],
+    ['baggage_cart', '行李手推车', 'Baggage Trolley', 2, 1, 1, 'floor'],
+    ['jiaozi_basket', '蒸笼（饺子）', 'Bamboo Steamer with Dumplings', 3, 1, 1, 'surface'],
+    ['bao_basket', '蒸笼（小笼包）', 'Bamboo Steamer with Soup Buns', 3, 1, 1, 'surface'],
+    ['ac_condenser', '空调外机', 'Outdoor AC Unit', 4, 1, 1, 'wall'],
+    ['public_totem', '公共信息屏', 'Public Information Totem', 4, 1, 2, 'floor'],
+];
+export const cityProps = rows.map(([key, zh, en, theme, width, height, mount]) => ({
+    key, zh, en, theme, group: groups[theme], size: [width, 1, height],
+    kind: 'solid', height, wallOnly: mount === 'wall', placementFront: 0, footprint: undefined, mount,
+}));
+export const cityKeys = new Set(cityProps.map(d => d.key));
+export const cityDisplays = cityProps.filter(d => d.size[0] * d.height > 1);
+export const cityDisplayKeys = new Set(cityDisplays.map(d => d.key));

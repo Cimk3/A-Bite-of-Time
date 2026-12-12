@@ -1,3 +1,4 @@
+import {cityDisplays} from '../.build/patch-120-catalog.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -15,7 +16,7 @@ const read=(path)=>JSON.parse(readFileSync(path,'utf8'));
 
 test('trade catalogue has 23 separate props and one shared MER map',()=>{
  const data=read(bp+'item_catalog/crafting_item_catalog.json');
- const groups=data['minecraft:crafting_items_catalog'].categories[0].groups.slice(-3);
+ const groups=data['minecraft:crafting_items_catalog'].categories[0].groups.slice(-6,-3);
  assert.deepEqual(groups.map(g=>g.items.length),[10,6,7]);
  for(const [i,[key]] of tradeGroups.entries()){
   assert.equal(groups[i].group_identifier.name,'mcpe_food:group_'+key);
@@ -72,7 +73,7 @@ test('each native trade part has in-mesh collision and retains the four authored
 test('the six worktops render complete models in appended surface slots',()=>{
  const props=tradeProps.filter(d=>d.mount==='top');
  const client=read(rp+'entity/mcpe_food/surface_display.entity.json')['minecraft:client_entity'].description;
- assert.deepEqual([...surfaceIndex.keys()].slice(-6),props.map(d=>'mcpe_food:'+d.key));
+ assert.deepEqual([...surfaceIndex.keys()].slice(-6-cityDisplays.length,-cityDisplays.length),props.map(d=>'mcpe_food:'+d.key));
  for(const d of props){
   const index=surfaceIndex.get('mcpe_food:'+d.key);
   const identifier='geometry.mcpe_food.surface.'+d.key;

@@ -1,5 +1,5 @@
 {
-  "version": "1.1.1",
+  "version": "1.2.0",
   "models": [
     {
       "key": "egg_fried_rice_serving",
@@ -3437,6 +3437,310 @@
       "cubes": 1,
       "slots": {
         "ware": "trade110_repair_shop"
+      }
+    },
+    {
+      "key": "market_rack_part_0",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_market_rack"
+      }
+    },
+    {
+      "key": "market_rack_part_1",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_market_rack"
+      }
+    },
+    {
+      "key": "market_rack_part_2",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_market_rack"
+      }
+    },
+    {
+      "key": "market_rack_part_3",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_market_rack"
+      }
+    },
+    {
+      "key": "snack_rack_part_0",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_snack_rack"
+      }
+    },
+    {
+      "key": "snack_rack_part_1",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_snack_rack"
+      }
+    },
+    {
+      "key": "snack_rack_part_2",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_snack_rack"
+      }
+    },
+    {
+      "key": "snack_rack_part_3",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_snack_rack"
+      }
+    },
+    {
+      "key": "drink_chiller_part_0",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_drink_chiller"
+      }
+    },
+    {
+      "key": "drink_chiller_part_1",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_drink_chiller"
+      }
+    },
+    {
+      "key": "chest_freezer_part_0",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_chest_freezer"
+      }
+    },
+    {
+      "key": "chest_freezer_part_1",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_chest_freezer"
+      }
+    },
+    {
+      "key": "produce_stand_part_0",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_produce_stand"
+      }
+    },
+    {
+      "key": "produce_stand_part_1",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_produce_stand"
+      }
+    },
+    {
+      "key": "self_checkout_part_0",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_self_checkout"
+      }
+    },
+    {
+      "key": "self_checkout_part_1",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_self_checkout"
+      }
+    },
+    {
+      "key": "market_scale_part_0",
+      "resolution": 128,
+      "cubes": 26,
+      "slots": {
+        "ware": "city120_market_scale"
+      }
+    },
+    {
+      "key": "shopping_cart_part_0",
+      "resolution": 128,
+      "cubes": 101,
+      "slots": {
+        "ware": "city120_shopping_cart"
+      }
+    },
+    {
+      "key": "media_lectern_part_0",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_media_lectern"
+      }
+    },
+    {
+      "key": "media_lectern_part_1",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_media_lectern"
+      }
+    },
+    {
+      "key": "smart_board_part_0",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_smart_board"
+      }
+    },
+    {
+      "key": "smart_board_part_1",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_smart_board"
+      }
+    },
+    {
+      "key": "smart_board_part_2",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_smart_board"
+      }
+    },
+    {
+      "key": "library_kiosk_part_0",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_library_kiosk"
+      }
+    },
+    {
+      "key": "library_kiosk_part_1",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_library_kiosk"
+      }
+    },
+    {
+      "key": "chalk_board_part_0",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_chalk_board"
+      }
+    },
+    {
+      "key": "chalk_board_part_1",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_chalk_board"
+      }
+    },
+    {
+      "key": "chalk_board_part_2",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_chalk_board"
+      }
+    },
+    {
+      "key": "flight_board_part_0",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_flight_board"
+      }
+    },
+    {
+      "key": "flight_board_part_1",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_flight_board"
+      }
+    },
+    {
+      "key": "checkin_kiosk_part_0",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_checkin_kiosk"
+      }
+    },
+    {
+      "key": "checkin_kiosk_part_1",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_checkin_kiosk"
+      }
+    },
+    {
+      "key": "baggage_cart_part_0",
+      "resolution": 128,
+      "cubes": 63,
+      "slots": {
+        "ware": "city120_baggage_cart"
+      }
+    },
+    {
+      "key": "jiaozi_basket_part_0",
+      "resolution": 128,
+      "cubes": 238,
+      "slots": {
+        "ware": "city120_jiaozi_basket"
+      }
+    },
+    {
+      "key": "bao_basket_part_0",
+      "resolution": 128,
+      "cubes": 252,
+      "slots": {
+        "ware": "city120_bao_basket"
+      }
+    },
+    {
+      "key": "ac_condenser_part_0",
+      "resolution": 128,
+      "cubes": 21,
+      "slots": {
+        "ware": "city120_ac_condenser"
+      }
+    },
+    {
+      "key": "public_totem_part_0",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_public_totem"
+      }
+    },
+    {
+      "key": "public_totem_part_1",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_public_totem"
       }
     },
     {
@@ -12568,6 +12872,71 @@
       "resolution": 128
     },
     {
+      "key": "surface_market_rack",
+      "cubes": 74,
+      "resolution": 128
+    },
+    {
+      "key": "surface_snack_rack",
+      "cubes": 186,
+      "resolution": 128
+    },
+    {
+      "key": "surface_drink_chiller",
+      "cubes": 121,
+      "resolution": 128
+    },
+    {
+      "key": "surface_chest_freezer",
+      "cubes": 22,
+      "resolution": 128
+    },
+    {
+      "key": "surface_produce_stand",
+      "cubes": 139,
+      "resolution": 128
+    },
+    {
+      "key": "surface_self_checkout",
+      "cubes": 39,
+      "resolution": 128
+    },
+    {
+      "key": "surface_media_lectern",
+      "cubes": 68,
+      "resolution": 128
+    },
+    {
+      "key": "surface_smart_board",
+      "cubes": 20,
+      "resolution": 128
+    },
+    {
+      "key": "surface_library_kiosk",
+      "cubes": 31,
+      "resolution": 128
+    },
+    {
+      "key": "surface_chalk_board",
+      "cubes": 18,
+      "resolution": 128
+    },
+    {
+      "key": "surface_flight_board",
+      "cubes": 15,
+      "resolution": 128
+    },
+    {
+      "key": "surface_checkin_kiosk",
+      "cubes": 37,
+      "resolution": 128
+    },
+    {
+      "key": "surface_public_totem",
+      "cubes": 20,
+      "resolution": 128
+    },
+    {
       "key": "mini_kung_pao_chicken",
       "cubes": 31,
       "resolution": 128
@@ -13651,6 +14020,25 @@
     "mcpe_food_repair_floor_jack": 128,
     "mcpe_food_repair_scanner": 128,
     "mcpe_food_repair_service_counter": 128,
+    "mcpe_food_market_rack": 128,
+    "mcpe_food_snack_rack": 128,
+    "mcpe_food_drink_chiller": 128,
+    "mcpe_food_chest_freezer": 128,
+    "mcpe_food_produce_stand": 128,
+    "mcpe_food_self_checkout": 128,
+    "mcpe_food_market_scale": 128,
+    "mcpe_food_shopping_cart": 128,
+    "mcpe_food_media_lectern": 128,
+    "mcpe_food_smart_board": 128,
+    "mcpe_food_library_kiosk": 128,
+    "mcpe_food_chalk_board": 128,
+    "mcpe_food_flight_board": 128,
+    "mcpe_food_checkin_kiosk": 128,
+    "mcpe_food_baggage_cart": 128,
+    "mcpe_food_jiaozi_basket": 128,
+    "mcpe_food_bao_basket": 128,
+    "mcpe_food_ac_condenser": 128,
+    "mcpe_food_public_totem": 128,
     "mcpe_food_asml_lithography": 128,
     "mcpe_food_macbook_air_m5_open": 128,
     "mcpe_food_legion_laptop_open": 128,

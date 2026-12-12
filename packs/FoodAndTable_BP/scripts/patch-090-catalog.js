@@ -1,3 +1,4 @@
+import { cityProps } from './patch-120-catalog.js';
 import { tradeProps } from './patch-110-catalog.js';
 import { allDistrictProps as districtProps } from './patch-100-catalog.js';
 import { patch095Items, patch095Props, patch095Walls } from './patch-095-catalog.js';
@@ -52,7 +53,7 @@ export const patch090Items = [
     { key: 'home_display_cabinet', zh: '物品展示柜', group: 'home_decor', kind: 'solid', size: [3, 1, 2], slots: 6 },
     { key: 'home_display_shelf', zh: '开放展示架', group: 'home_decor', kind: 'solid', size: [3, 1, 3], slots: 12 },
 ];
-export const patch090ById = new Map([...patch090Items, ...patch095Items, ...patch097Props, ...postOfficeProps, ...districtProps, ...tradeProps].map(item => ['mcpe_food:' + item.key, item]));
+export const patch090ById = new Map([...patch090Items, ...patch095Items, ...patch097Props, ...postOfficeProps, ...districtProps, ...tradeProps, ...cityProps].map(item => ['mcpe_food:' + item.key, item]));
 export function patch090PartId(item, index) {
     return 'mcpe_food:' + item.key + '_part_' + index;
 }

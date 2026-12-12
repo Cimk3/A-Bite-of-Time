@@ -1,4 +1,4 @@
-# 1.1.1 菜品与器皿索引
+# 1.2.0 菜品与器皿索引
 
 106 种可食成品，8 种不可食展示配菜，2 款静态铜锅，15 种餐具，3 款酒瓶摆件。新增内容通过创造物品栏或分组试用命令获取。
 
@@ -675,3 +675,25 @@
 - 千斤顶 / mcpe_food:repair_floor_jack / 1×1×1
 - 诊断仪 / mcpe_food:repair_scanner / 1×1×1
 - 维修接待台 / mcpe_food:repair_service_counter / 2×1×1
+
+## 1.2.0
+
+- 普通货架 / mcpe_food:market_rack / 2 x 1 x 2 / floor
+- 零食货架 / mcpe_food:snack_rack / 2 x 1 x 2 / floor
+- 立式饮料冷藏柜 / mcpe_food:drink_chiller / 1 x 1 x 2 / floor
+- 卧式冷冻柜 / mcpe_food:chest_freezer / 2 x 1 x 1 / floor
+- 水果蔬菜柜 / mcpe_food:produce_stand / 2 x 1 x 1 / floor
+- 自助收银机 / mcpe_food:self_checkout / 1 x 1 x 2 / floor
+- 电子秤 / mcpe_food:market_scale / 1 x 1 x 1 / surface
+- 购物车 / mcpe_food:shopping_cart / 1 x 1 x 1 / floor
+- 多媒体讲台 / mcpe_food:media_lectern / 1 x 1 x 2 / floor
+- 智能电子黑板 / mcpe_food:smart_board / 3 x 1 x 1 / wall
+- 图书馆自助借还终端 / mcpe_food:library_kiosk / 1 x 1 x 2 / floor
+- 普通黑板 / mcpe_food:chalk_board / 3 x 1 x 1 / wall
+- 航班动态显示屏 / mcpe_food:flight_board / 2 x 1 x 1 / wall
+- 自助值机终端 / mcpe_food:checkin_kiosk / 1 x 1 x 2 / floor
+- 行李手推车 / mcpe_food:baggage_cart / 1 x 1 x 1 / floor
+- 蒸笼（饺子） / mcpe_food:jiaozi_basket / 1 x 1 x 1 / surface
+- 蒸笼（小笼包） / mcpe_food:bao_basket / 1 x 1 x 1 / surface
+- 空调外机 / mcpe_food:ac_condenser / 1 x 1 x 1 / wall
+- 公共信息屏 / mcpe_food:public_totem / 1 x 1 x 2 / floor

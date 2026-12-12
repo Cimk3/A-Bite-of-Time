@@ -1,3 +1,4 @@
+import { cityDisplayKeys } from './patch-120-catalog.js';
 import { tradeById, tradeSupportIds } from './patch-110-catalog.js';
 import { collision106ById, collisionPartId, collisionSlice } from './patch-106-collision.js';
 import { laptopSpawnEvent } from './electronics-catalog.js';
@@ -402,9 +403,7 @@ function occupiedCells(r) {
         const spec = patch090ById.get(r.definition);
         if (!spec)
             return [];
-        const wall = tradeById.get(r.definition)?.wallOnly;
-        const base = wall ? add(add(r.support, normals[r.direction]), { x: 0, y: -1, z: 0 }) : r.support;
-        return patch090Cells(spec, base, r.direction, r.nativeGrid !== 1);
+        return patch090Cells(spec, nativeBase(r), r.direction, r.nativeGrid !== 1);
     }
     const footprint = patch085MultiGrid.get(r.definition);
     if (footprint) {
@@ -1056,13 +1055,17 @@ export function nativeTray(block) {
 }
 export function applianceCells(r) { return Array.from({ length: refrigeratorById.get(r.definition)?.height ?? 1 }, (_, i) => add(r.support, { x: 0, y: 1, z: 0 }, i + 1)); }
 function slotVisualIndex(key) {
-    if (tradeById.get(key)?.mount === 'top')
+    if (cityDisplayKeys.has(key.slice('mcpe_food:'.length)) || tradeById.get(key)?.mount === 'top')
         return undefined;
     const direct = surfaceIndex.get(key) ?? surfaceIndex.get(id('slot_icon_' + key.replace('mcpe_food:', '')));
     if (direct !== undefined)
         return direct;
     const food = foodById.get(key);
     return food ? surfaceIndex.get(id(servingKey(food, food.vessel))) : adById.has(key) ? advertisements.findIndex(d => id(d.key) === key) : undefined;
+}
+// Wall records store the backing block. Mesh and collision share the offset cell in front.
+function nativeBase(r) {
+    return tradeById.get(r.definition)?.wallOnly ? add(add(r.support, normals[r.direction]), { x: 0, y: -1, z: 0 }) : r.support;
 }
 function solidLocal(r, x, y, z) {
     if (r.nativeFacing === 'reversed') {
@@ -1071,7 +1074,8 @@ function solidLocal(r, x, y, z) {
             x = spec.size[0] - 1 - x;
         z = spec.size[1] - 1 - z;
     }
-    return add(add({ x: r.support.x + .5, y: r.support.y + 1 + y, z: r.support.z + .5 }, nativeRight(r.direction, r.nativeGrid !== 1), x), normals[r.direction], -z);
+    const base = nativeBase(r);
+    return add(add({ x: base.x + .5, y: base.y + 1 + y, z: base.z + .5 }, nativeRight(r.direction, r.nativeGrid !== 1), x), normals[r.direction], -z);
 }
 function nativeDirection(r) { return r.nativeFacing === 'reversed' ? oppositeDirection[r.direction] : r.direction; }
 function syncSolidWhole(r) {

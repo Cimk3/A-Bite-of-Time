@@ -1,3 +1,4 @@
+import { cityDisplays } from './patch-120-catalog.js';
 import { allDistrictProps as districtProps } from './patch-100-catalog.js';
 import { tradeWorktops } from './patch-110-catalog.js';
 import { clothingItems } from './patch-072-catalog.js';
@@ -57,5 +58,5 @@ export const surfaceVisuals = [
     ...restaurantItems.map(d => ({ key: d.key, zh: d.zh, en: d.en })), ...numberVisuals.filter(d => d.number !== 8), ...newProps.map(d => ({ key: d.key, zh: d.zh, en: d.en })), ...scenarioProps, ...wallVariants, ...patch071Props, ...patch072Props, ...patch073Props, ...patch074Props, ...patch074WallVariants, ...patch080Props, ...patch082Props, ...patch085Props, ...patch090Props
 ];
 export const slotIconEntries = [...new Map(requestedSlotIconEntries.map(d => [d.key, d])).values()].filter(d => !surfaceVisuals.some(v => v.key === d.key)).map(d => ({ ...d, baseKey: d.key, key: 'slot_icon_' + d.key }));
-surfaceVisuals.push(...slotIconEntries, ...patch095Props, ...patch097Props, ...servings.filter(s => patch097FoodKeys.has(s.food.key)).map(s => ({ key: s.key, zh: s.food.zh, en: s.food.en })), ...postOfficeProps, ...districtProps, ...tradeWorktops);
+surfaceVisuals.push(...slotIconEntries, ...patch095Props, ...patch097Props, ...servings.filter(s => patch097FoodKeys.has(s.food.key)).map(s => ({ key: s.key, zh: s.food.zh, en: s.food.en })), ...postOfficeProps, ...districtProps, ...tradeWorktops, ...cityDisplays);
 export const surfaceIndex = new Map(surfaceVisuals.map((t, i) => [id(t.key), i]));

@@ -1,3 +1,4 @@
+import {cityProps,cityDisplayKeys} from '../.build/patch-120-catalog.js';
 import {fixedLaptopKeys} from '../.build/electronics-catalog.js';
 import {facingFromYaw} from '../.build/device-facing.js';
 import test,{afterEach} from 'node:test';
@@ -369,7 +370,7 @@ test('trade props place natively in every direction and recover their backing an
   const {tradeProps}=await import('../.build/patch-110-catalog.js');
   const {nativeRight,patch090Cells}=await import('../.build/patch-090-grid.js');
   const normals={north:[0,-1],east:[1,0],south:[0,1],west:[-1,0]};
-  for(const d of tradeProps)for(const [direction,[x,z]] of Object.entries(normals)){
+  for(const d of [...tradeProps,...cityProps])for(const [direction,[x,z]] of Object.entries(normals)){
     const {dimension,player,base}=setup();
     player.mode='Creative';player.location={x:.5+x*3,y:1,z:.5+z*3};
     const right=nativeRight(direction);
@@ -387,7 +388,7 @@ test('trade props place natively in every direction and recover their backing an
       assert.equal(block.typeId,'mcpe_food:'+d.key+'_part_'+i);
       assert.equal(block.permutation.getState('minecraft:cardinal_direction'),direction);
     }
-    const displayCount=d.mount==='top'?1:0;
+    const displayCount=d.mount==='top'||cityDisplayKeys.has(d.key)?1:0;
     assert.equal(dimension.getEntities().length,displayCount);
     loadDecorRecords();await tick();reconcileDecor();
     assert.equal(dimension.getEntities().length,displayCount);

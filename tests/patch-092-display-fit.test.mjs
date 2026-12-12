@@ -1,3 +1,4 @@
+import {cityDisplayKeys} from '../.build/patch-120-catalog.js';
 import {districtProps} from '../.build/patch-100-catalog.js';
 import {tradeWorktopKeys} from '../.build/patch-110-catalog.js';
 import test from 'node:test';
@@ -17,7 +18,7 @@ test('all supported display objects fit the smallest cabinet compartment without
  const ads=read(root+'entity/mcpe_food/advert_display.entity.json')['minecraft:client_entity'].description.geometry;
  let count=0;
  for(const file of readdirSync('packs/FoodAndTable_BP/items')){
-  const key=id(file.slice(0,-5)),spec=patch090ById.get(key);if(spec?.slots||spec?.kind==='wall'||tradeWorktopKeys.has(spec?.key)||['asml_lithography','medical_mri_scanner','bus_shelter'].includes(spec?.key))continue;
+  const key=id(file.slice(0,-5)),spec=patch090ById.get(key);if(spec?.slots||spec?.kind==='wall'||tradeWorktopKeys.has(spec?.key)||cityDisplayKeys.has(spec?.key)||['asml_lithography','medical_mri_scanner','bus_shelter'].includes(spec?.key))continue;
   let index=surfaceIndex.get(key)??surfaceIndex.get(id('slot_icon_'+key.slice(10))),g;
   if(index===undefined){const food=foodById.get(key);if(food)index=surfaceIndex.get(id(servingKey(food,food.vessel)));}
   if(index!==undefined)g=geometries.get(Object.values(surface)[index]);

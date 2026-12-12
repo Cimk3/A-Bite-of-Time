@@ -1,3 +1,4 @@
+import {cityProps} from '../.build/patch-120-catalog.js';
 import {tradeProps} from '../.build/patch-110-catalog.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -33,8 +34,8 @@ test('1.0.0 preserves published definitions, package identities and old render i
   assert.notEqual(hash(rp+file),hashBefore,file+' did not receive its promised refresh');
  }
  const newItems=readdirSync(bp+'items').filter(file=>!old.BP.files['items/'+file]).map(file=>file.slice(0,-5));
- assert.equal(newItems.length,19+transitProps.length+tradeProps.length);
- assert.deepEqual(newItems.sort(),[...districtProps,...transitProps,...tradeProps].map(d=>d.key).sort());
+ assert.equal(newItems.length,19+transitProps.length+(tradeProps.length+cityProps.length));
+ assert.deepEqual(newItems.sort(),[...districtProps,...transitProps,...tradeProps,...cityProps].map(d=>d.key).sort());
 });
 
 test('new release includes distinct groups, bounded meshes, two glass assets and one actual light source',()=>{

@@ -1,3 +1,4 @@
+import {cityProps} from './patch-120-catalog.js';
 export const tradeGroups = [
  ['fire_rescue','消防救援','Fire & Rescue'],
  ['laundry_shop','洗衣店','Laundromat'],
@@ -34,7 +35,7 @@ export const tradeProps = rows.map(([key,zh,en,theme,width,height,mount])=>({
  key,zh,en,theme,group:tradeGroups[theme][0],size:[width,1,height] as const,
  kind:'solid' as const,height,wallOnly:mount==='wall',placementFront:0,footprint:undefined,mount,
 }));
-export const tradeById = new Map<string,typeof tradeProps[number]>(tradeProps.map(d=>['mcpe_food:'+d.key,d]));
+export const tradeById = new Map<string,typeof tradeProps[number]|typeof cityProps[number]>([...tradeProps,...cityProps].map(d=>['mcpe_food:'+d.key,d]));
 export const tradeWorktops = tradeProps.filter(d=>d.mount==='top');
 export const tradeWorktopKeys = new Set<string>(tradeWorktops.map(d=>d.key));
 export const tradeSupportIds = tradeWorktops.flatMap(d=>
