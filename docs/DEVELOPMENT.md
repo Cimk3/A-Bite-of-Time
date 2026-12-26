@@ -1,3 +1,7 @@
+# Lite 分支
+
+从 main 单向合并版本提交。标准版生成目录保留为转换输入。工具 tools/package-lite.mjs 不写入 packs/，tools/verify_lite.py 逐项核对最终归档、模型及行为。不要将 Lite 专用提交反向合并到 main。
+
 # 开发与维护说明
 
 ## 当前结构

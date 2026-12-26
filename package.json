@@ -9,7 +9,9 @@
     "build": "npm run compile && node tools/build.mjs",
     "test": "npm run compile && node --test tests/*.test.mjs",
     "check": "npm run build && node tools/validate.mjs",
-    "package": "npm run check && npm test && node tools/package.mjs"
+    "package": "npm run check && npm test && npm run package:lite",
+    "package:lite": "node tools/package-lite.mjs && python tools/verify_lite.py",
+    "package:standard": "npm run check && npm test && node tools/package.mjs"
   },
   "devDependencies": {
     "@minecraft/server": "2.0.0",

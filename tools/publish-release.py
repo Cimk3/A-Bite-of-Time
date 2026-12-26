@@ -30,9 +30,9 @@ def main():
     accepted = sys.argv[1:] == ["--accepted-082-candidate"] and version == "0.8.2"
     if sys.argv[1:] and not accepted:
         raise RuntimeError("Unsupported release option")
-    tag = "v" + version
+    tag = "v" + version + "-lite"
     renamed = int(version.split(".")[0]) >= 1
-    brand = "FangcunDistrict" if renamed else "FoodAndTable"
+    brand = "FangcunDistrict-Lite"
     commit = git("rev-parse", "HEAD")
     if git("remote", "get-url", "origin") != f"https://github.com/{REPO}.git":
         raise RuntimeError("Unexpected release remote")
@@ -48,6 +48,9 @@ def main():
             "ls-files", "--others", "--exclude-standard", "--", *source_inputs):
         raise RuntimeError("Commit all reviewed release files before publishing")
     if not accepted:
+        result = json.loads((ROOT / "dist" / "lite-archive.json").read_text(encoding="utf-8"))
+        if result.get("status") != "passed" or result.get("version") != version:
+            raise RuntimeError("Missing Lite verification")
         for name in ["validation-report.json", "archive-report.json"]:
             if json.loads((ROOT / name).read_text(encoding="utf-8"))["status"] != "passed":
                 raise RuntimeError("Release verification is incomplete")
@@ -96,8 +99,8 @@ def main():
         raise RuntimeError("Existing release is not a resumable draft for this exact commit")
     if release is None:
         release = api("POST", base + "/releases", {"tag_name": tag, "target_commitish": commit,
-                      "name": ("方寸街区 / Fangcun District " if renamed else "方寸食光 / Food & Table ") + version,
-                      "body": (ROOT / "docs" / f"RELEASE_v{version}.md").read_text(encoding="utf-8"),
+                      "name": ("方寸街区 / Fangcun District Lite " if renamed else "方寸食光 / Food & Table ") + version,
+                      "body": (ROOT / "docs" / f"RELEASE_v{version}-lite.md").read_text(encoding="utf-8"),
                       "draft": True, "prerelease": False})
     names = [f"{brand}-{version}.mcaddon", f"{brand}_BP-{version}.mcpack",
              f"{brand}_RP-{version}.mcpack", f"{brand}-source-{version}.zip", "SHA256SUMS.txt"]
@@ -116,7 +119,7 @@ def main():
     checked = api("GET", base + "/releases/" + str(release["id"]))
     if {a["name"]: a.get("digest") for a in checked["assets"]} != expected:
         raise RuntimeError("Unexpected or missing release assets")
-    result = api("PATCH", base + "/releases/" + str(release["id"]), {"draft": False})
+    result = api("PATCH", base + "/releases/" + str(release["id"]), {"draft": False, "make_latest": "false"})
     if result["draft"]:
         raise RuntimeError("Release remained a draft")
     print("Published:", result["html_url"])
