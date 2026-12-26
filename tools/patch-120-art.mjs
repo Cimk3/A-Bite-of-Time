@@ -11,7 +11,7 @@ const panels={
  library_kiosk:[80,64],checkin_kiosk:[80,64],public_totem:[52,92],
  drink_chiller:[80,16],chest_freezer:[52,16],
 };
-export function screenRegion(key){return key==='chalk_board'?undefined:panels[key]}
+export function screenRegion(key){key=key.replace(/_wide$/,'');return key==='chalk_board'?undefined:panels[key]}
 function paint(key){
  const c=canvas(128,128,[32,41,51,255]),m=canvas(128,128,[0,0,185,255]);
  const r=(x,y,w,h,i)=>rect(c,x,y,w,h,[...colors[i],255]);
@@ -20,7 +20,9 @@ function paint(key){
   const u=i%8*16,v=Math.floor(i/8)*8,wood=i>=11&&i<=15;
   for(let y=0;y<8;y++)for(let x=0;x<16;x++){
    const grain=wood?Math.round(7*Math.sin(y*4+x*.36)+3*Math.cos(x+y)):((x*37+y*23+x*y)%7)-3;
-   const shade=grain+(y===1?6:y===6?-6:0);
+   const metal=i===2||i===3;
+   const shade=grain+(y===1?6:y===6?-6:0)+(metal?[0,8,12,4,-3,-7,-9,0][y]:0)
+     +(wood&&((x+3*y+i)%17===0)?-13:0);
    rect(c,u+x,v+y,1,1,[...rgb.map(n=>Math.min(255,n+shade)),255]);
   }
   rect(m,u,v,16,8,i===2||i===3?[166,0,91,255]:i===10?[12,0,54,255]:[0,0,wood?203:157,255]);
@@ -79,7 +81,8 @@ function paint(key){
 
 const uv=(x,y,w,h)=>({uv:[x,y],uv_size:[w,h],material_instance:'ware'});
 const vent=uv(87,112,38,15),serial=uv(86,98,40,12);
-export function cityArt(key){
+export function cityArt(key,layers=1){
+ const wide=key.endsWith('_wide');key=key.replace(/_wide$/,'');
  const cubes=[],solids=[];
  function b(x,y,z,w,h,d,i,patch={}){
   const tile=uv(i%8*16+1,Math.floor(i/8)*8+1,14,6);
@@ -104,7 +107,20 @@ export function cityArt(key){
  }
  if(key.endsWith('_rack')){
   const snack=key==='snack_rack',trim=snack?16:6;
-  hit(-15.2,0,-5.5,30.4,16,11.6);hit(-15.2,16,-4.5,30.4,13,10.6);
+  hit(-15.75,0,-5.8,31.5,16,12);hit(-15.75,16,-4.55,31.5,16,10.9);
+  // Flush end caps and load rails allow both horizontal runs and upper bays.
+  for(const x of [-16,15.55]){
+   b(x,0,4.62,.45,31.17,2.05,1);
+   b(x,.62,-5.95,.45,1.68,10.57,2);
+   for(const y of [2.5,8.86,15.22,21.58,30.9]){
+    b(x,y-.58,-4.63,.45,.56,9.25,3);
+    b(x+.06,y-.49,-4.79,.33,.35,.16,0);
+   }
+  }
+  b(-16,31.17,-4.62,32,.83,11.3,3);
+  b(-16,30.85,-4.74,32,.32,11.42,trim);
+  for(const x of [-14.9,-5.4,4.1,13.6])b(x,1.2,6.23,1.28,29.65,.3,2);
+  for(const y of [4.7,16.7,26.5])b(-15,y,6,30,.56,.23,1);
   feet(14,4);b(-15.4,.7,-5.8,30.8,1.7,12,1);
   b(-15,2,5,30,27,1,4,{south:vent});
   for(const x of [-15.5,14.5]){
@@ -114,7 +130,10 @@ export function cityArt(key){
   b(-15.6,28,4,31.2,2.5,2.6,trim);b(-15.6,30.5,3.9,31.2,.35,2.8,3);
   for(let j=0;j<4;j++){
    const y=2.4+j*6.36,z=-6+j*.55;
-   b(-15,y,z,30,.54,5-z,4);b(-15,y-.38,z-.23,30,.83,.28,trim);
+   b(-15.55,y,z,31.1,.54,5-z,4);
+   b(-15.55,y+.54,z,31.1,.15,.34,3);
+   for(const x of [-9.85,-1.56,6.71])b(x,y+.54,z+.28,.12,.62,4.65-z,3);
+   b(-15,y-.38,z-.23,30,.83,.28,trim);
    for(const x of [-14.7,13.9])b(x,y-.83,z+.2,.8,.85,4.8-z,2);
    for(let k=0;k<7;k++){
     const x=-14.3+4.14*k,i=(j*3+Math.floor(k/2))%8;
@@ -160,6 +179,11 @@ export function cityArt(key){
   b(-15,.7,-6.6,30,12.3,13.2,4,{east:vent});service(-12,2,6.6,9,4);
   b(-15,1,-6.76,30,1.3,.16,8);b(-14,3,-6.85,7,2.8,.25,1);screen(-13.7,3.4,-6.99,6.4,2);
   b(8,2.8,-6.8,6,4,.2,2,{north:vent});
+  for(const x of [-15.12,14.84]){
+   for(const y of [1,11.86])b(x,y,-6.64,.28,.72,13.28,2);
+   for(const z of [-6.45,5.91])b(x,1.72,z,.28,10.14,.54,3);
+  }
+  for(const x of [-12.5,12.5])b(x,9.7,6.6,1.42,2.6,.38,2);
   b(-15.4,13,-7,30.8,1,14,8);
   for(const x of [-14.65,.15]){
    b(x,14,-6.46,14.5,.4,12.92,3);
@@ -223,6 +247,40 @@ export function cityArt(key){
   }
  }else if(key.endsWith('_board')){
   const flight=key==='flight_board',chalk=key==='chalk_board',w=flight?31.6:47.6;
+  if(wide){
+   // Approx. 4.95 m by 1.64 m, slim frame, recessed writing area and a return lip.
+   const edge=chalk?12:0,inlay=chalk?14:3;
+   hit(-39.6,2.4,5.56,79.2,26,1.88);
+   b(-39.6,2.4,5.68,79.2,26,1.75,edge,{south:vent});
+   for(const x of [-36,-19,-2,15,32])b(x,4,7.43,4,23,.57,1);
+   for(const y of [2.36,27.52]){
+    b(-39.7,y,5.17,79.4,1,2.02,edge);
+    b(-39.62,y+.18,5.04,79.24,.22,.13,inlay);
+   }
+   for(const x of [-39.7,38.7]){
+    b(x,3.36,5.17,1,24.16,2.02,edge);
+    for(const y of [3.7,26.67])b(x+.26,y,5,.48,.48,.17,3);
+   }
+   if(chalk){
+    screen(-37.96,3.36,5.53,75.92,24.16);
+    for(const x of [-38.72,37.96])b(x,3.36,5.25,.76,24.16,.43,13);
+    for(const x of [-15,14.8])b(x,3.36,5.34,.17,24.16,.19,29);
+    b(-38,2.11,3.32,76,.43,2.3,13);b(-38,2.54,3.32,76,.42,.31,14);
+    b(-27,2.54,3.8,3.74,.52,1.21,0);b(-27,3.06,3.8,3.74,.51,1.21,14);
+    for(let i=0;i<5;i++)b(9+3*i,2.54,3.78+.15*(i%3),2.1,.34,.36,[5,25,19,5,10][i]);
+   }else{
+    screen(-31,3.52,5.53,62,23.8);
+    for(const x of [-38.6,31.1]){
+     b(x,3.36,5.4,7.5,24.16,.28,28);
+     for(const y of [4.1,23.6])b(x+.47,y,5.25,6.52,3.1,.15,1,{north:vent});
+     for(let i=0;i<4;i++)b(x+1.2+i*1.38,8.04,5.27,.88,.88,.13,i===3?7:2);
+    }
+    b(-3,28.5,5.08,6,1.13,1.75,0);b(-.47,28.65,4.96,.94,.8,.12,9);
+    b(-14,2,4,28,.5,1.6,2);
+    for(let i=0;i<2;i++)b(-8+i*10,2.5,4.08,6.4,.38,.45,i?3:1);
+   }
+   return {cubes,solids,atlas:paint(key)};
+  }
   const frame=chalk?13:1;
   hit(-w/2,.6,5.82,w,14.8,1.58);
   for(const x of [-w*.33,w*.33])b(x-1,2,7.4,2,12,.6,0);
@@ -248,6 +306,10 @@ export function cityArt(key){
   b(-7.45,1.17,1,14.24,9.95,6.5,4,{south:vent,west:vent});
   b(-7.57,11.12,.86,14.56,.42,6.7,5);
   b(-7.17,1.52,.74,9.38,9.33,.26,4,{north:uv(1,78,48,48)});
+  for(let j=0;j<8;j++){
+   const a=j*Math.PI/4;
+   b(-2.66+4.2*Math.cos(a),6.08+4.2*Math.sin(a),.6,.36,.36,.14,2);
+  }
   b(-3.12,5.6,.55,1.3,1.3,.19,3);
   b(2.52,1.4,.85,4.07,9.52,.15,4);
   b(2.85,8.74,.71,3.3,1.4,.14,9);b(3,3,.71,3,3,.14,3,{north:vent});
@@ -256,7 +318,9 @@ export function cityArt(key){
   }
   for(const x of [-7,6])for(const y of [1.8,10.2])b(x,y,.55,.32,.32,.32,2);
  }else if(key.endsWith('_basket')){
-  hit(-4.55,0,-4.55,9.1,3.3,9.1);
+  hit(-4.8,0,-4.8,9.6,3.44,9.6);
+  const stack=layers>1;
+  if(!stack){
   disk(0,0,0,5.12,.58,13,12);disk(0,.58,0,5.36,.62,15,14);
   disk(0,1.2,0,4.94,.18,13,23);
   for(let j=0;j<15;j++){
@@ -269,6 +333,25 @@ export function cityArt(key){
    }
   }
   for(const x of [-5.55,5.18])b(x,1.35,-.74,.37,1.8,1.48,14);
+  }else{
+   // Lower tiers are sealed bamboo drums. Only the exposed top needs food and a liner.
+   for(let j=0;j<layers-1;j++){
+    const y=j*3.44;
+    disk(0,y,0,5.31,2.83,9,13);disk(0,y+2.83,0,5.43,.61,9,15);
+    for(const x of [-5.52,5.24])b(x,y+.48,-.66,.28,1.9,1.32,12);
+   }
+   const start=cubes.length;
+   disk(0,0,0,5.33,1.2,11,14);disk(0,1.2,0,4.96,.18,11,23);
+   for(let j=-5;j<=5;j++){
+    const z=j*.98,a=Math.sqrt(5.4**2-z*z),inside=Math.sqrt(Math.max(0,4.91**2-(Math.abs(z)+.49)**2));
+    for(const s of [-1,1]){
+     const x=s<0?-a:inside;
+     b(x,1.2,z-.49,a-inside,1.9,.98,13);b(x-.04,3.1,z-.49,a-inside+.08,.34,.98,15);
+    }
+   }
+   for(const c of cubes.slice(start))c.origin[1]+=3.44*(layers-1);
+  }
+  const foodStart=cubes.length;
   for(let i=0;i<7;i++){
    const a=i*Math.PI/3,x=i===6?0:3.11*Math.cos(a),z=i===6?0:3.11*Math.sin(a);
    if(key==='bao_basket'){
@@ -287,6 +370,7 @@ export function cityArt(key){
     }
    }
   }
+  for(const c of cubes.slice(foodStart))c.origin[1]+=3.44*(layers-1);
  }
  else if(key==='market_scale'){
   hit(-4.7,0,-3.8,9.4,3.36,7.6);feet(3.76,2.8,.45);
@@ -305,6 +389,9 @@ export function cityArt(key){
   screen(-5.86,9.4,-1.82,11.72,20.8);service(-5,4,1.68,10,6);
   b(-5.85,2.7,-1.82,11.7,5.45,.14,6);b(-4,4.84,-2,8,.58,.18,5);
   for(let i=-2;i<=2;i++)b(3.7-Math.abs(i)*.71,4.87+i*.62,-2,.82,.62,.18,5);
+  for(const x of [-5.9,5.68])b(x,1.65,1.68,.22,29.34,.18,2);
+  for(const y of [2.2,24.2])b(-5.5,y,1.68,11,.18,.13,2);
+  for(const x of [-5.4,5.1])for(const y of [2.6,23.5])b(x,y,1.68,.3,.3,.15,3);
   b(-5.3,26,1.68,10.6,3,.18,1,{south:vent});
  }else if(key==='media_lectern'){
   hit(-6.7,0,-5.28,13.4,17,10.56);hit(-5,16,1,10,6,2);
@@ -334,6 +421,11 @@ export function cityArt(key){
   b(-w/2+.25,18.29,-.25,w-.5,9.46,.68,0);
   screen(-w/2+.61,18.96,-.39,w-1.22,8.12);
   b(-w/2+.6,23.62,4.4,w-1.2,2.89,.19,1,{south:vent});
+  for(const x of [-w/2+.32,w/2-.62]){
+   b(x,16.38,4.4,.3,11.27,.16,2);
+   for(const y of [16.66,26.94])b(x+.05,y,4.56,.2,.2,.11,3);
+  }
+  b(-2.05,17.3,4.4,4.1,1.8,.18,4,{south:serial});
   b(-1,27.31,-.44,2,.3,.19,2);
   if(air){
    // Separate boarding-pass tower, hood and passport reader.

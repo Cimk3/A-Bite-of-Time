@@ -1,10 +1,10 @@
-import {cityDisplayKeys} from './patch-120-catalog.js';
+import {cityDisplayKeys,boardByItem,rackIds,basketIds,basketState} from './patch-120-catalog.js';
 import {tradeById,tradeSupportIds} from './patch-110-catalog.js';
 import {collision106ById,collisionPartId,collisionSlice} from './patch-106-collision.js';
 import {laptopSpawnEvent} from './electronics-catalog.js';
 import {districtKeys} from './patch-100-catalog.js';
 import {patch085ById,patch085MultiGrid as oldMultiGrid} from './patch-085-catalog.js';
-import {patch090ById,patch090PartId,placedSceneProps} from './patch-090-catalog.js';
+import {type Patch090Item,patch090ById,patch090PartId,placedSceneProps} from './patch-090-catalog.js';
 import {linuxComputerKey,mriKey} from './patch-097-catalog.js';
 import {showLinuxDesktop} from './linux-desktop.js';
 import {patch095Keys} from './patch-095-catalog.js';
@@ -35,7 +35,7 @@ export interface DecorRecord {
   version:1; uid:string; revision:number; dimension:string; support:Vector3;
   kind:'surface'|'tray'|'ad'|'appliance'|'digital_ad'|'clothing_rack'|'solid090'; wallFace?:string; mount?:'ceiling'; definition:string; direction:string; native:boolean; yaw?:number; tableNumber?:number;
   slots:(string|null)[]; art?:AdKey; size?:number; modelRevision?:1;
-  nativeFacing?:'normal'|'reversed'; nativePending?:true; nativeGrid?:1;
+  nativeFacing?:'normal'|'reversed'; nativePending?:true; nativeGrid?:1; wideBoard?:true; rackParent?:string;
 }
 interface Snapshot {originals:(ItemStack|undefined)[];slots:Slots}
 interface IO {
@@ -172,7 +172,7 @@ function surfaceValid(r:DecorRecord):boolean|undefined {
   if(isPanel(r))return adFits(r);
   const b=safeBlock(r);if(!b)return undefined;
   if(r.kind==='solid090'){
-    const spec=patch090ById.get(r.definition);
+    const spec=nativeSpec(r);
     if(!spec||spec.kind!=='solid')return false;
     if(r.nativePending)return undefined;
     const cells=occupiedCells(r);
@@ -186,7 +186,7 @@ function surfaceValid(r:DecorRecord):boolean|undefined {
     for(const cell of nativeSupports(r)){
       const support=safeBlock(r,cell);
       if(!support)missing=true;
-      else if(wall?!isWallSupport(support):surfaceHeight(support)!==1)invalid=true;
+      else if(wall?!isWallSupport(support):!supportsNative(r,support))invalid=true;
     }
     return missing?undefined:!invalid;
   }
@@ -267,7 +267,7 @@ function occupiedCells(r:DecorRecord):Vector3[]{
   if(isPanel(r)){const n=normals[r.wallFace??r.direction];return n?posterCells(r).map(p=>add(p,n)):[];}
   if(r.kind==='appliance')return applianceCells(r);
   if(r.kind==='solid090'){
-    const spec=patch090ById.get(r.definition);
+    const spec=nativeSpec(r);
     if(!spec)return [];
     return patch090Cells(spec,nativeBase(r),r.direction as GridDirection,r.nativeGrid!==1);
   }
@@ -323,7 +323,7 @@ export function synchronize(r:DecorRecord):void {
 /** Only call after successful support validation in the same synchronous operation. */
 function synchronizeValidated(r:DecorRecord):void {
   if(r.kind==='appliance')return;
-  if(r.kind==='solid090'){syncSolidWhole(r);syncSolidSlots(r);syncSolidSeats(r);return;}
+  if(r.kind==='solid090'){if(basketIds.includes(r.definition))syncBasket(r);syncSolidWhole(r);syncSolidSlots(r);syncSolidSeats(r);return;}
   syncCollision(r);
   const wanted=new Set<string>(),entities=visuals(r);
   if(r.mount==='ceiling'){
@@ -385,12 +385,12 @@ export function removeDecor(requested:DecorRecord,drop:boolean):void {
     if(drop)for(const key of drops(r))spawned.push(dim(r).spawnItem(new ItemStack(key),{x:r.support.x+.5,y:r.support.y+(r.mount==='ceiling'?-1:1),z:r.support.z+.5}));
     if(r.kind==='appliance')for(const[i,p]of applianceCells(r).entries()){const block=safeBlock(r,p);if(block?.typeId===(i===0?r.definition:r.definition+'_upper')){changed.push({block,permutation:block.permutation});block.setPermutation(BlockPermutation.resolve('minecraft:air'));}}
     if(r.kind==='solid090'){
-      const spec=patch090ById.get(r.definition);
+      const spec=nativeSpec(r);
       if(spec)for(const p of occupiedCells(r)){
         const block=safeBlock(r,p);
         if(block&&nativeOwned(spec.key,block.typeId)){
           changed.push({block,permutation:block.permutation});
-          if(tradeSupportIds.includes(block.typeId)){
+          if(tradeSupportIds.includes(block.typeId)||rackIds.has(r.definition)){
             for(const uid of breakOwners.get(cellKey(r.dimension,p))??[])if(uid!==r.uid)dirtyOwners.add(uid);
           }
           block.setPermutation(BlockPermutation.resolve('minecraft:air'));
@@ -473,9 +473,12 @@ async function numberMenu(p:Player,r:DecorRecord):Promise<void>{
 async function staticMenu(p:Player,r:DecorRecord):Promise<void>{
   if(!click(p,r.uid)||!assertCurrent(p,r))return;const c=io.inventory(p),selected=p.selectedSlotIndex;if(!c||c.getItem(selected))return;
   const token=io.sessions.begin(p.id);if(token===undefined)return;
-  try{const response=await new ActionFormData().title('收回摆件 / Collect display').button('收回 / Collect').show(p);
+  const peel=basketIds.includes(r.definition)&&r.slots.length>0;
+  try{const response=await new ActionFormData().title('收回摆件 / Collect display').button(peel?'取下顶层 / Take top tier':'收回 / Collect').show(p);
     if(response.canceled||response.selection!==0||p.selectedSlotIndex!==selected||c.getItem(selected)||!io.sessions.claim(p.id,token)||!assertCurrent(p,r))return;
-    const before=io.snapshot(c),plan=isCreative(p)?{ok:true as const,slots:before.slots}:planInsert(before.slots,r.definition,1,new ItemStack(r.definition).maxAmount);if(!plan.ok)return;
+    const item=peel?r.slots.at(-1)!:r.definition;
+    const before=io.snapshot(c),plan=isCreative(p)?{ok:true as const,slots:before.slots}:planInsert(before.slots,item,1,new ItemStack(item).maxAmount);if(!plan.ok)return;
+    if(peel){const next=copy(r);next.revision++;next.slots.pop();change(p,r,next,plan);return;}
     try{io.commit(c,before,plan.slots);removeDecor(r,false);}catch(error){restore(c,before);throw error;}
   }finally{io.sessions.finish(p.id,token);}
 }
@@ -558,6 +561,9 @@ function slotVisualIndex(key:string):number|undefined {
  const food=foodById.get(key);return food?surfaceIndex.get(id(servingKey(food,food.vessel))):adById.has(key)?advertisements.findIndex(d=>id(d.key)===key):undefined;
 }
 // Wall records store the backing block. Mesh and collision share the offset cell in front.
+function nativeSpec(r:DecorRecord):Patch090Item|undefined {
+ return r.wideBoard?boardByItem.get(r.definition):patch090ById.get(r.definition);
+}
 function nativeBase(r:DecorRecord):Vector3 {
  return tradeById.get(r.definition)?.wallOnly?add(add(r.support,normals[r.direction]!),{x:0,y:-1,z:0}):r.support;
 }
@@ -568,10 +574,10 @@ function solidLocal(r:DecorRecord,x:number,y:number,z:number):Vector3 {
 }
 function nativeDirection(r:DecorRecord):string {return r.nativeFacing==='reversed'?oppositeDirection[r.direction as GridDirection]:r.direction;}
 function syncSolidWhole(r:DecorRecord):void {
- const spec=patch090ById.get(r.definition);if(!spec||!wholeSceneKeys.has(spec.key))return;
+ const spec=nativeSpec(r);if(!spec||!wholeSceneKeys.has(spec.key))return;
  const position=solidLocal(r,(spec.size[0]-1)/2,0,(spec.size[1]-1)/2),n=normals[nativeDirection(r)]!;
  const angle=screenYaw(r.definition,position,add(position,n),0)!;
- visual({...r,yaw:angle},'mcpe_food:surface_display','whole',surfaceIndex.get(r.definition)!,position,visuals(r));
+ visual({...r,yaw:angle},'mcpe_food:surface_display','whole',surfaceIndex.get(id(spec.key))!,position,visuals(r));
 }
 function nativeOwned(key:string,type:string):boolean {return type.startsWith(id(key)+'_part_')&&/^\d+$/.test(type.slice((id(key)+'_part_').length));}
 /** Deferred until all original cells are loaded; preserve content and the footprint. */
@@ -625,6 +631,10 @@ function syncSolidSlots(r:DecorRecord):void {
 async function solid090Interact(p:Player,r:DecorRecord):Promise<void> {
  if(!assertCurrent(p,r))return;
  const spec=patch090ById.get(r.definition)!;
+ if(rackIds.has(r.definition)){
+  const held=io.inventory(p)?.getItem(p.selectedSlotIndex);
+  if(held&&rackIds.has(held.typeId)){extendRack(p,r,held.typeId,'up');return;}
+ }
  if(spec.slots){
   const c=io.inventory(p);if(!c||!click(p,r.uid))return;
   const selected=p.selectedSlotIndex,hand=c.getItem(selected),token=io.sessions.begin(p.id);if(token===undefined)return;
@@ -669,15 +679,49 @@ async function solid090Interact(p:Player,r:DecorRecord):Promise<void> {
  }
  await staticMenu(p,r);
 }
-function createSolid090(p:Player,support:Block,definition:string,wallFace?:string):void {
-  const spec=patch090ById.get(definition),container=io.inventory(p);
+function supportsNative(r:DecorRecord,b:Block):boolean {
+ if(!r.rackParent)return surfaceHeight(b)===1;
+ const parent=records.get(r.rackParent);
+ return !!parent&&rackIds.has(parent.definition)&&parent.dimension===r.dimension&&parent.direction===r.direction&&
+  same(r.support,add(parent.support,{x:0,y:2,z:0}))&&
+  (b.typeId===parent.definition+'_part_2'||b.typeId===parent.definition+'_part_3')&&
+  !!occupancy.get(cellKey(r.dimension,b.location))?.has(parent.uid);
+}
+function extendRack(p:Player,r:DecorRecord,item:string,face:string):void {
+ if(!rackIds.has(item)||!rackIds.has(r.definition)||!assertCurrent(p,r)||!isCreative(p))return;
+ const right=nativeRight(r.direction as GridDirection);
+ const n=normals[face],side=n?n.x*right.x+n.z*right.z:0;
+ if(!side&&face!=='up')return;
+ const base=safeBlock(r,side?add(r.support,right,2*side):add(r.support,{x:0,y:2,z:0}));
+ if(!base)return;
+ const parent=side&&r.rackParent?[...(occupancy.get(cellKey(r.dimension,base.location))??[])].map(uid=>records.get(uid)).find(q=>q&&rackIds.has(q.definition)):undefined;
+ if(parent&&!assertCurrent(p,parent))return;
+ createSolid090(p,base,item,undefined,r.direction,side?parent?.uid:r.uid);
+}
+function syncBasket(r:DecorRecord):void {
+ const b=safeBlock(r,occupiedCells(r)[0]!);
+ if(!b||b.typeId!==r.definition+'_part_0')return;
+ const state=r.slots.length?1+2*(r.slots.length-1)+basketIds.indexOf(r.slots.at(-1)!):0;
+ if((b.permutation.getAllStates()[basketState]??0)!==state)
+  b.setPermutation(BlockPermutation.resolve(b.typeId,{'minecraft:cardinal_direction':r.direction,[basketState]:state}));
+}
+function stackBasket(p:Player,r:DecorRecord,item:string):void {
+ const c=io.inventory(p);
+ if(!c||!isCreative(p)||!assertCurrent(p,r)||!basketIds.includes(item)||c.getItem(p.selectedSlotIndex)?.typeId!==item)return;
+ if(r.slots.length>=3){io.notify(p,'最多叠放四层蒸笼。','Maximum of four tiers.');return;}
+ const next=copy(r);next.revision++;next.slots.push(item);
+ change(p,r,next,{ok:true,slots:io.snapshot(c).slots});
+}
+function createSolid090(p:Player,support:Block,definition:string,wallFace?:string,aligned?:string,rackParent?:string):void {
+  const wide=!p.isSneaking&&boardByItem.get(definition);
+  const spec:Patch090Item|undefined=wide||patch090ById.get(definition),container=io.inventory(p);
   if(!spec||spec.kind!=='solid'||!container||!isCreative(p)||!!tradeById.get(definition)?.wallOnly!==!!wallFace)return;
   const selected=p.selectedSlotIndex;
   if(container.getItem(selected)?.typeId!==definition)return;
   const r:DecorRecord={version:1,uid:'',revision:0,dimension:support.dimension.id,
-    support:{...support.location},kind:'solid090',definition,direction:wallFace??facingPlayer(p.location,support.location,p.getRotation().y),native:false,nativeFacing:'normal',nativeGrid:1,slots:Array(spec.slots??0).fill(null)};
+    support:{...support.location},kind:'solid090',definition,...(wide?{wideBoard:true}:{}),...(rackParent?{rackParent}:{}),direction:aligned??wallFace??facingPlayer(p.location,support.location,p.getRotation().y),native:false,nativeFacing:'normal',nativeGrid:1,slots:Array(spec.slots??0).fill(null)};
   const positions=occupiedCells(r);
-  if(!near(p,r)||!placementAllowed(p,r,nativeSupports(r),wallFace?isWallSupport:b=>surfaceHeight(b)===1))return;
+  if(!near(p,r)||!placementAllowed(p,r,nativeSupports(r),wallFace?isWallSupport:b=>supportsNative(r,b)))return;
   const blocks=positions.map(pos=>safeBlock(r,pos));
   const original=blocks.map(block=>block!.permutation);
   // Resolve every component before publishing ownership or changing the world.
@@ -738,6 +782,15 @@ export function handleDecorBlock(event:PlayerInteractWithBlockBeforeEvent):boole
   const p=event.player,block=event.block,face=String(event.blockFace).toLowerCase(),c=io.inventory(p),hand=c?.getItem(p.selectedSlotIndex),ad=hand&&adById.get(hand.typeId);
   if(hand&&hand.typeId.startsWith('mcpe_food:')&&(patch095Keys.has(hand.typeId.slice('mcpe_food:'.length))||districtKeys.has(hand.typeId.slice('mcpe_food:'.length))||tradeById.has(hand.typeId))&&!isCreative(p)){event.cancel=true;return true;}
   const trade=hand&&tradeById.get(hand.typeId);
+  if(hand&&(rackIds.has(hand.typeId)||basketIds.includes(hand.typeId))){
+   const owner=[...(occupancy.get(cellKey(block.dimension.id,block.location))??[])].map(uid=>records.get(uid)).find(q=>q?.kind==='solid090');
+   const rack=rackIds.has(hand.typeId);
+   if(owner&&(rack?rackIds.has(owner.definition):basketIds.includes(owner.definition))){
+    event.cancel=true;
+    if(event.isFirstEvent)run(p,()=>rack?extendRack(p,owner,hand.typeId,face):stackBasket(p,owner,hand.typeId));
+    return true;
+   }
+  }
   if(trade?.wallOnly){
     event.cancel=true;
     if(event.isFirstEvent&&normals[face])run(p,()=>createSolid090(p,block,hand!.typeId,face));

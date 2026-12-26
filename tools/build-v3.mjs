@@ -1,4 +1,4 @@
-import {cityProps,cityKeys,cityDisplayKeys,cityGroups} from '../.build/patch-120-catalog.js';
+import {cityProps,cityKeys,cityDisplayKeys,cityGroups,wideBoards,basketIds,basketState} from '../.build/patch-120-catalog.js';
 import {cityArt} from './patch-120-art.mjs';
 import {tradeGroups,tradeProps,tradeWorktopKeys} from '../.build/patch-110-catalog.js';
 import {tradeArt,tradeAtlas} from './patch-110-art.mjs';
@@ -240,8 +240,9 @@ function tradeCollision(parts){
 // The native block stays registered and selectable while the complete model is displayed once.
 const hiddenPartMesh=[{origin:[-.5,0,-.5],size:[1,1,1],material:'ware',uv:
  Object.fromEntries(['north','south','east','west','up','down'].map(face=>[face,{uv:[100,0],uv_size:[1,1],material_instance:'ware'}]))}];
-for(const d of [...tradeProps,...cityProps]){
- const city=cityKeys.has(d.key)?cityArt(d.key):undefined;
+for(const d of [...tradeProps,...cityProps,...wideBoards]){
+ const wide=d.key.endsWith("_wide");
+ const city=wide||cityKeys.has(d.key)?cityArt(d.key):undefined;
  const {cubes,solids}=city??tradeArt(d.key);
  if(city)authoredTexture('city120_'+d.key,city.atlas,'assets/patch-120/'+d.key);
  if(cubes.length>256)throw Error(d.key+' exceeds model budget');
@@ -251,7 +252,7 @@ for(const d of [...tradeProps,...cityProps]){
  }
  tradeCubes+=cubes.length;
  const slots={ware:city?'city120_'+d.key:tradeTextureKeys[d.theme]};
- icon(d.key,renderDetail(cubes,{ware:textures.get(slots.ware)},128,128,{front:true}));
+ if(!wide)icon(d.key,renderDetail(cubes,{ware:textures.get(slots.ware)},128,128,{front:true}));
  const colliders=split090(solids,d.size);
  const parts=split090(cubes,d.size);
  for(const [index,mesh] of parts.entries()){
@@ -268,19 +269,30 @@ for(const d of [...tradeProps,...cityProps]){
   const whole=tradeWorktopKeys.has(d.key)||cityDisplayKeys.has(d.key);
   const visual=highModel(key,whole?hiddenPartMesh:mesh,slots);
   if(whole)visual['minecraft:geometry'].bone_visibility={root:false};
+  const basket=basketIds.includes(id(d.key));
+  const tiers=basket?Array.from({length:6},(_,i)=>{
+   const layers=2+Math.floor(i/2),top=basketIds[i%2].slice(10);
+   const stacked=cityArt(top,layers).cubes;
+   const model=highModel(key+'_tiers_'+(i+1),stacked,slots);
+   const selection=nativeBlockBoxes(stacked).selection;
+   return {condition:"q.block_state('"+basketState+"') == "+(i+1),components:{
+    ...model,'minecraft:selection_box':selection,
+    'minecraft:collision_box':{origin:[-4.8,0,-4.8],size:[9.6,3.44*layers,9.6]}
+   }};
+  }):[];
   json(BP,'blocks/'+key+'.json',{format_version:'1.26.20','minecraft:block':{
-   description:{identifier:id(key),menu_category:{category:'none'},traits:{'minecraft:placement_direction':{enabled_states:['minecraft:cardinal_direction']}}},
+   description:{identifier:id(key),menu_category:{category:'none'},...(basket?{states:{[basketState]:[0,1,2,3,4,5,6]}}:{}),traits:{'minecraft:placement_direction':{enabled_states:['minecraft:cardinal_direction']}}},
    components:{...visual,'minecraft:destruction_particles':destructionParticles(),
     'minecraft:collision_box':collision,'minecraft:selection_box':selectionBox,
     'minecraft:movable':{movement_type:'immovable'},
     'minecraft:destructible_by_mining':{seconds_to_destroy:.25},
     'minecraft:loot':'loot_tables/blocks/'+key+'.json'},
-   permutations:directions.map(([direction,angle])=>({condition:`q.block_state('minecraft:cardinal_direction') == '${direction}'`,components:{'minecraft:transformation':{rotation:[0,angle,0]}}})),
+   permutations:directions.map(([direction,angle])=>({condition:`q.block_state('minecraft:cardinal_direction') == '${direction}'`,components:{'minecraft:transformation':{rotation:[0,angle,0]}}})).concat(tiers),
   }});
   localize('tile.'+id(key)+'.name',d.zh,d.en);
   loot(key,[]);tradeBlocks++;
  }
- item(d.key,d.zh,d.en,{},'items','mcpe_food:group_'+d.group);
+ if(!wide)item(d.key,d.zh,d.en,{},'items','mcpe_food:group_'+d.group);
 }
 
 for(const d of placedSceneProps){
@@ -558,12 +570,12 @@ sheet(patch090Props.map(d=>d.key),4,'0.9.0 REAR','patch_090_rear.png',260,{});
 await import('./patch-091-previews.mjs');
 if(version==='0.9.2')await import('./patch-092-review.mjs');
 if(version==='0.9.3')await import('./patch-093-review.mjs');
-if(['0.9.5','0.9.6','0.9.7','0.9.8','0.9.9','1.0.0','1.0.1','1.0.5','1.0.6','1.1.0','1.1.1','1.2.0'].includes(version)){
+if(['0.9.5','0.9.6','0.9.7','0.9.8','0.9.9','1.0.0','1.0.1','1.0.5','1.0.6','1.1.0','1.1.1','1.2.0','1.2.1'].includes(version)){
  write(root,'docs/CATALOG.md',readFileSync(path.join(root,'docs/CATALOG.md'),'utf8')+'\n## 0.9.5 新品\n\n'+patch095Groups.map(([key,zh])=>'### '+zh+'\n\n'+patch095Items.filter(d=>d.group===key).map(d=>'- '+d.zh+' / '+id(d.key)+' / '+d.size.join('×')).join('\n')).join('\n\n')+'\n');
  if(version==='0.9.5')await import('./patch-095-review.mjs');
  if(version==='0.9.6')await import('./patch-096-review.mjs');
 }
-if(['0.9.7','0.9.8','0.9.9','1.0.0','1.0.1','1.0.5','1.0.6','1.1.0','1.1.1','1.2.0'].includes(version)){
+if(['0.9.7','0.9.8','0.9.9','1.0.0','1.0.1','1.0.5','1.0.6','1.1.0','1.1.1','1.2.0','1.2.1'].includes(version)){
  write(root,'docs/CATALOG.md',readFileSync(path.join(root,'docs/CATALOG.md'),'utf8')+'\n## 0.9.7 新品\n\n'+patch097Items.map(d=>'- '+d.zh+' / '+id(d.key)).join('\n')+'\n');
  if(['0.9.7','0.9.8'].includes(version))await import('./patch-097-review.mjs');
 }

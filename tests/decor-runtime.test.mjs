@@ -372,7 +372,7 @@ test('trade props place natively in every direction and recover their backing an
   const normals={north:[0,-1],east:[1,0],south:[0,1],west:[-1,0]};
   for(const d of [...tradeProps,...cityProps])for(const [direction,[x,z]] of Object.entries(normals)){
     const {dimension,player,base}=setup();
-    player.mode='Creative';player.location={x:.5+x*3,y:1,z:.5+z*3};
+    player.mode='Creative';player.isSneaking=d.key==='smart_board'||d.key==='chalk_board';player.location={x:.5+x*3,y:1,z:.5+z*3};
     const right=nativeRight(direction);
     for(let level=0;level<(d.wallOnly?d.height:1);level++)for(let i=0;i<d.size[0];i++){
       dimension.put('minecraft:stone',{x:right.x*i,y:level,z:right.z*i});
@@ -433,4 +433,46 @@ test('all six trade surfaces accept small objects and release them once when the
     assert.equal(entityFor(dimension,table,'whole'),undefined,d.key+' removed display');
     assert.equal(dimension.drops.filter(e=>e.item.typeId===child.definition).length,1,d.key);
   }
+});
+
+test('mixed steamers stay in one cell, reject stale clicks and peel the correct tier',async()=>{
+ const {dimension,player,base}=setup();player.mode='Creative';
+ await place(player,base,'bao_basket');
+ const b=dimension.getBlock({x:0,y:1,z:0});
+ const tier=()=>b.permutation.getState('mcpe_food:tiers')??0;
+ for(const [key,value] of [['jiaozi_basket',1],['bao_basket',4],['jiaozi_basket',5],['bao_basket',5]]){
+  player.container.setItem(0,new ItemStack('mcpe_food:'+key));
+  interact(player,b);interact(player,b);await tick();
+  assert.equal(tier(),value);
+ }
+ assert.equal(saved().length,1);assert.equal(saved()[0].slots.length,3);
+ assert.equal(dimension.getEntities().length,0);
+ loadDecorRecords();await tick();reconcileDecor();assert.equal(tier(),5);
+ player.mode='Survival';
+ for(const [key,value] of [['jiaozi_basket',4],['bao_basket',1],['jiaozi_basket',0],['bao_basket',0]]){
+  system.currentTick+=30;player.container.setItem(0,undefined);
+  state.responses.push({selection:0});interact(player,b);await tick();
+  assert.equal(player.container.count('mcpe_food:'+key),1);assert.equal(tier(),value);
+ }
+ assert.ok(b.isAir);assert.equal(saved().length,0);
+});
+
+test('rack bays align from either top cell and join on the side, upper bay follows its own support',async()=>{
+ const {dimension,player,base}=setup();player.mode='Creative';player.location={x:.5,y:1,z:-2};
+ for(let x=-3;x<=0;x++)dimension.put('minecraft:stone',{x,y:0,z:0});
+ const lower=await place(player,base,'market_rack');
+ const end=dimension.getBlock({x:-1,y:2,z:0});
+ player.container.setItem(0,new ItemStack('mcpe_food:snack_rack'));
+ interact(player,end,true,'West');await tick();
+ assert.equal(saved().length,2);
+ interact(player,end);await tick();
+ assert.equal(saved().length,3);
+ const upper=saved().find(q=>q.rackParent===lower.uid);
+ assert.deepEqual(upper.support,{x:0,y:2,z:0});
+ assert.equal(upper.direction,lower.direction);
+ loadDecorRecords();await tick();reconcileDecor();
+ assert.equal(dimension.getEntities().length,3);
+ removeDecor(lower,false);reconcileDecor();reconcileDecor();
+ assert.equal(saved().length,1);assert.equal(saved()[0].support.x,-2);
+ assert.ok(dimension.getBlock({x:0,y:3,z:0}).isAir);
 });

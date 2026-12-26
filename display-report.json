@@ -1,7 +1,7 @@
 {
   "advertisements": 23,
   "advertisementSizes": 69,
-  "surfaceDefinitions": 779,
+  "surfaceDefinitions": 781,
   "trayFoods": 73,
   "trayCubes": 65,
   "maxMiniCubes": 43,
@@ -3839,12 +3839,12 @@
     },
     {
       "key": "surface_market_rack",
-      "cubes": 74,
+      "cubes": 123,
       "resolution": 128
     },
     {
       "key": "surface_snack_rack",
-      "cubes": 186,
+      "cubes": 235,
       "resolution": 128
     },
     {
@@ -3854,7 +3854,7 @@
     },
     {
       "key": "surface_chest_freezer",
-      "cubes": 22,
+      "cubes": 32,
       "resolution": 128
     },
     {
@@ -3864,7 +3864,7 @@
     },
     {
       "key": "surface_self_checkout",
-      "cubes": 39,
+      "cubes": 46,
       "resolution": 128
     },
     {
@@ -3879,7 +3879,7 @@
     },
     {
       "key": "surface_library_kiosk",
-      "cubes": 31,
+      "cubes": 38,
       "resolution": 128
     },
     {
@@ -3894,12 +3894,22 @@
     },
     {
       "key": "surface_checkin_kiosk",
-      "cubes": 37,
+      "cubes": 44,
       "resolution": 128
     },
     {
       "key": "surface_public_totem",
-      "cubes": 20,
+      "cubes": 28,
+      "resolution": 128
+    },
+    {
+      "key": "surface_smart_board_wide",
+      "cubes": 36,
+      "resolution": 128
+    },
+    {
+      "key": "surface_chalk_board_wide",
+      "cubes": 30,
       "resolution": 128
     },
     {
@@ -4829,5 +4839,5 @@
     }
   ],
   "entityTypes": 5,
-  "entityTextureSets": 614
+  "entityTextureSets": 616
 }

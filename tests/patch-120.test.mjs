@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {cityProps,cityDisplays} from '../.build/patch-120-catalog.js';
+import {cityProps,cityDisplays,wideBoards} from '../.build/patch-120-catalog.js';
 import {cityArt,screenRegion} from '../tools/patch-120-art.mjs';
 import {decodeRGBA} from '../tools/png-inspect.mjs';
 import {split090} from '../tools/patch-090-art.mjs';
@@ -14,7 +14,7 @@ test('1.2.0 preserves existing identifiers, recipes and legacy commands',()=>{
  for(const kind of ['items','blocks']){
   const current=new Set(readdirSync(bp+kind).map(f=>'mcpe_food:'+f.slice(0,-5)));
   for(const id of old[kind])assert.ok(current.delete(id),id);
-  assert.equal(current.size,kind==='items'?19:cityProps.reduce((n,d)=>n+d.size[0]*d.height,0));
+  assert.equal(current.size,kind==='items'?19:[...cityProps,...wideBoards].reduce((n,d)=>n+d.size[0]*d.height,0));
  }
  for(const [file,sha] of Object.entries(old.crafting))
   assert.equal(createHash('sha256').update(readFileSync(bp+'recipes/'+file)).digest('hex'),sha);
@@ -25,8 +25,8 @@ test('1.2.0 preserves existing identifiers, recipes and legacy commands',()=>{
 });
 
 test('1.2.0 authored bounds, physical proxies and screen-only MER',()=>{
- assert.equal(cityDisplays.length,13);
- for(const d of cityProps){
+ assert.equal(cityDisplays.length,15);
+ for(const d of [...cityProps,...wideBoards]){
   const {cubes,solids}=cityArt(d.key);
   assert.ok(cubes.length>0&&cubes.length<=256,d.key);
   for(const c of cubes){
@@ -45,6 +45,37 @@ test('1.2.0 authored bounds, physical proxies and screen-only MER',()=>{
    const box=components['minecraft:collision_box'],selection=components['minecraft:selection_box'];
    assert.ok(parts.length&&box.size.every((n,j)=>n>0&&box.origin[j]>=selection.origin[j]-.001&&
     box.origin[j]+n<=selection.origin[j]+selection.size[j]+.001),d.key+' part '+i);
+  }
+ }
+});
+
+test('1.2.1 keeps the released item set, block IDs and original manifest IDs',()=>{
+ const old=read('tests/fixtures/v1.2.0.json');
+ for(const kind of ['items','blocks']){
+  const current=new Set(readdirSync(bp+kind).map(f=>'mcpe_food:'+f.slice(0,-5)));
+  for(const id of old[kind])assert.ok(current.delete(id),id);
+  assert.equal(current.size,kind==='items'?0:20);
+ }
+ for(const dir of [bp,rp]){
+  const manifest=read(dir+'manifest.json');
+  assert.deepEqual([manifest.header.uuid,...manifest.modules.map(m=>m.uuid)],old.uuids[dir.split('/')[1]]);
+ }
+});
+test('each steamer height and top food uses one registered bounded native model',()=>{
+ for(const key of ['bao_basket','jiaozi_basket']){
+  const def=read(bp+'blocks/'+key+'_part_0.json')['minecraft:block'];
+  assert.deepEqual(def.description.states['mcpe_food:tiers'],[0,1,2,3,4,5,6]);
+  const permutations=def.permutations.filter(p=>p.condition.includes('mcpe_food:tiers'));
+  assert.equal(permutations.length,6);
+  for(const [i,{components:c}] of permutations.entries()){
+   const n=2+Math.floor(i/2);
+   assert.equal(c['minecraft:collision_box'].size[1],3.44*n);
+   const model=read(rp+'models/blocks/mcpe_food/'+key+'_part_0_tiers_'+(i+1)+'.geo.json')['minecraft:geometry'][0];
+   assert.equal(model.description.identifier,c['minecraft:geometry'].identifier);
+   const cubes=model.bones.flatMap(b=>b.cubes??[]);
+   assert.ok(cubes.length>0&&cubes.length<=256);
+   for(const cube of cubes)assert.ok(cube.origin.every((v,j)=>v>=(j===1?0:-8)-.001&&v+cube.size[j]<=(j===1?16:8)+.001));
+   assert.ok(c['minecraft:selection_box'].size[1]>=3.44*n);
   }
  }
 });

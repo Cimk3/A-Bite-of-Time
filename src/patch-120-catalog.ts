@@ -30,5 +30,12 @@ export const cityProps = rows.map(([key,zh,en,theme,width,height,mount])=>({
  kind:'solid' as const,height,wallOnly:mount==='wall',placementFront:0,footprint:undefined,mount,
 }));
 export const cityKeys=new Set<string>(cityProps.map(d=>d.key));
-export const cityDisplays=cityProps.filter(d=>d.size[0]*d.height>1);
+// Keep compact 1.2.0 definitions and indices. The new size is a placement variant.
+export const wideBoards=cityProps.filter(d=>['smart_board','chalk_board'].includes(d.key))
+ .map(d=>({...d,key:d.key+'_wide',size:[5,1,2] as const,height:2 as const}));
+export const boardByItem=new Map(wideBoards.map(d=>['mcpe_food:'+d.key.slice(0,-5),d]));
+export const rackIds=new Set(['mcpe_food:market_rack','mcpe_food:snack_rack']);
+export const basketIds=['mcpe_food:jiaozi_basket','mcpe_food:bao_basket'];
+export const basketState='mcpe_food:tiers';
+export const cityDisplays=[...cityProps.filter(d=>d.size[0]*d.height>1),...wideBoards];
 export const cityDisplayKeys=new Set<string>(cityDisplays.map(d=>d.key));
