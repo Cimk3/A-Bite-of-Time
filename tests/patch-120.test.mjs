@@ -14,14 +14,14 @@ test('1.2.0 preserves existing identifiers, recipes and legacy commands',()=>{
  for(const kind of ['items','blocks']){
   const current=new Set(readdirSync(bp+kind).map(f=>'mcpe_food:'+f.slice(0,-5)));
   for(const id of old[kind])assert.ok(current.delete(id),id);
-  assert.equal(current.size,kind==='items'?19:[...cityProps,...wideBoards].reduce((n,d)=>n+d.size[0]*d.height,0));
+  assert.equal(current.size,kind==='items'?22:[...cityProps,...wideBoards].reduce((n,d)=>n+d.size[0]*d.height,0));
  }
  for(const [file,sha] of Object.entries(old.crafting))
   assert.equal(createHash('sha256').update(readFileSync(bp+'recipes/'+file)).digest('hex'),sha);
  assert.equal(readdirSync(bp+'recipes').length,Object.keys(old.crafting).length);
  for(const [file,body] of Object.entries(old.functions))if(file!=='build_info.mcfunction')
   assert.equal(readFileSync(bp+'functions/mcpe_food/'+file,'utf8'),body,file);
- assert.equal(readFileSync(bp+'functions/mcpe_food/tasting_120.mcfunction','utf8'),cityProps.map(d=>'give @s mcpe_food:'+d.key+' 4\n').join(''));
+ assert.equal(readFileSync(bp+'functions/mcpe_food/tasting_120.mcfunction','utf8'),cityProps.filter(d=>d.group!=='publications').map(d=>'give @s mcpe_food:'+d.key+' 4\n').join(''));
 });
 
 test('1.2.0 authored bounds, physical proxies and screen-only MER',()=>{
@@ -54,7 +54,7 @@ test('1.2.1 keeps the released item set, block IDs and original manifest IDs',()
  for(const kind of ['items','blocks']){
   const current=new Set(readdirSync(bp+kind).map(f=>'mcpe_food:'+f.slice(0,-5)));
   for(const id of old[kind])assert.ok(current.delete(id),id);
-  assert.equal(current.size,kind==='items'?0:20);
+  assert.equal(current.size,kind==='items'?3:23);
  }
  for(const dir of [bp,rp]){
   const manifest=read(dir+'manifest.json');
@@ -77,5 +77,21 @@ test('each steamer height and top food uses one registered bounded native model'
    for(const cube of cubes)assert.ok(cube.origin.every((v,j)=>v>=(j===1?0:-8)-.001&&v+cube.size[j]<=(j===1?16:8)+.001));
    assert.ok(c['minecraft:selection_box'].size[1]>=3.44*n);
   }
+ }
+});
+
+test('1.2.2 only adds the three single-copy publications',()=>{
+ const old=read('tests/fixtures/v1.2.1.json');
+ for(const kind of ['items','blocks']){
+  const current=new Set(readdirSync(bp+kind).map(f=>'mcpe_food:'+f.slice(0,-5)));
+  for(const id of old[kind])assert.ok(current.delete(id),id);
+  assert.equal(current.size,3);
+ }
+ for(const key of ['editable_book','legislation','newspaper']){
+  const d=read(bp+'items/'+key+'.json')['minecraft:item'];
+  assert.equal(d.description.menu_category.group,'mcpe_food:group_publications');
+  assert.equal(d.components['minecraft:max_stack_size'],1);
+  assert.deepEqual(d.components['mcpe_food:manuscript'],{});
+  assert.ok(readFileSync(bp+'functions/mcpe_food/publications.mcfunction','utf8').includes('give @s mcpe_food:'+key+' 1'));
  }
 });

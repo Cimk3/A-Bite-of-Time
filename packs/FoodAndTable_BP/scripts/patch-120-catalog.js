@@ -2,8 +2,9 @@ export const cityGroups = [
     ['supermarket', '超市', 'Supermarket'],
     ['education', '教育', 'Education'],
     ['civil_aviation', '民航与机场', 'Civil Aviation & Airports'],
+    ['publications', '出版与公文', 'Publishing & Documents'],
 ];
-const groups = [...cityGroups.map(g => g[0]), 'chinese', 'electrical_equipment'];
+const groups = [...cityGroups.slice(0, 3).map(g => g[0]), 'chinese', 'electrical_equipment', 'publications'];
 const rows = [
     ['market_rack', '普通货架', 'Grocery Shelving', 0, 2, 2, 'floor'],
     ['snack_rack', '零食货架', 'Snack Shelving', 0, 2, 2, 'floor'],
@@ -23,12 +24,16 @@ const rows = [
     ['jiaozi_basket', '蒸笼（饺子）', 'Bamboo Steamer with Dumplings', 3, 1, 1, 'surface'],
     ['bao_basket', '蒸笼（小笼包）', 'Bamboo Steamer with Soup Buns', 3, 1, 1, 'surface'],
     ['ac_condenser', '空调外机', 'Outdoor AC Unit', 4, 1, 1, 'wall'],
+    ['editable_book', '可编辑书籍', 'Editable Book', 5, 1, 1, 'surface'],
+    ['legislation', '法案文件', 'Legislative Document', 5, 1, 1, 'surface'],
+    ['newspaper', '报纸', 'Newspaper', 5, 1, 1, 'surface'],
     ['public_totem', '公共信息屏', 'Public Information Totem', 4, 1, 2, 'floor'],
 ];
 export const cityProps = rows.map(([key, zh, en, theme, width, height, mount]) => ({
     key, zh, en, theme, group: groups[theme], size: [width, 1, height],
     kind: 'solid', height, wallOnly: mount === 'wall', placementFront: 0, footprint: undefined, mount,
 }));
+export const publicationIds = new Set(cityProps.filter(d => d.group === 'publications').map(d => 'mcpe_food:' + d.key));
 export const cityKeys = new Set(cityProps.map(d => d.key));
 // Keep compact 1.2.0 definitions and indices. The new size is a placement variant.
 export const wideBoards = cityProps.filter(d => ['smart_board', 'chalk_board'].includes(d.key))

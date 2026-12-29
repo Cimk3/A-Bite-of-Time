@@ -345,7 +345,7 @@ function rotate(p,c){
   }return[x+center[0],y+center[1],z+center[2]];
 }
 /** Software preview interpolates actual per-face UVs and samples the production color map. */
-export function renderDetail(source,textures,width=128,height=128,{worldScale,front=false,projection='isometric',alphaBlend=false}={}){
+export function renderDetail(source,textures,width=128,height=128,{worldScale,front=false,printedCover=false,projection='isometric',alphaBlend=false}={}){
   const cubes=pruneFaces(source),target=canvas(width,height),depth=new Float64Array(width*height).fill(-Infinity),faces=[];
   const project=([x,y,z])=>projection==='side'?[-z,-y,x]:projection==='entity-front'?[-x,.45*z-y,y+z]:[.866*(x-z),.5*(x+z)-y,x+y+z];
   for(const c of cubes)for(const name of c.faces??FACE_NAMES){
@@ -368,6 +368,7 @@ export function renderDetail(source,textures,width=128,height=128,{worldScale,fr
     if(!face.texture)throw new Error('Missing preview material');
     const [u,v]=face.uv.uv,[du,dv]=face.uv.uv_size;
     let uvs=face.name==='north'||face.name==='south'?[[u+du,v+dv],[u+du,v],[u,v],[u,v+dv]]:[[u,v+dv],[u,v],[u+du,v],[u+du,v+dv]];
+    if(printedCover&&face.name==='up')uvs=uvs.map(([x,y])=>[2*u+du-x,y]);
     if(projection==='entity-front'&&(face.name==='north'||face.name==='south'))uvs=uvs.map(([x,y])=>[2*u+du-x,y]);
     let points=face.points.map((p,i)=>[...p,...uvs[i]]);
     points=points.map(([x,y,z,u,v])=>[x*scale+ox,y*scale+oy,z,u,v]);

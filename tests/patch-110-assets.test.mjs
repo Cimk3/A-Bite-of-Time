@@ -16,7 +16,7 @@ const read=(path)=>JSON.parse(readFileSync(path,'utf8'));
 
 test('trade catalogue has 23 separate props and one shared MER map',()=>{
  const data=read(bp+'item_catalog/crafting_item_catalog.json');
- const groups=data['minecraft:crafting_items_catalog'].categories[0].groups.slice(-6,-3);
+ const groups=data['minecraft:crafting_items_catalog'].categories[0].groups.slice(-7,-4);
  assert.deepEqual(groups.map(g=>g.items.length),[10,6,7]);
  for(const [i,[key]] of tradeGroups.entries()){
   assert.equal(groups[i].group_identifier.name,'mcpe_food:group_'+key);

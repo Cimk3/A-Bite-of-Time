@@ -1,5 +1,5 @@
 {
-  "version": "1.2.1",
+  "version": "1.2.2",
   "models": [
     {
       "key": "egg_fried_rice_serving",
@@ -3821,6 +3821,30 @@
       "cubes": 29,
       "slots": {
         "ware": "city120_ac_condenser"
+      }
+    },
+    {
+      "key": "editable_book_part_0",
+      "resolution": 128,
+      "cubes": 13,
+      "slots": {
+        "ware": "city120_editable_book"
+      }
+    },
+    {
+      "key": "legislation_part_0",
+      "resolution": 128,
+      "cubes": 10,
+      "slots": {
+        "ware": "city120_legislation"
+      }
+    },
+    {
+      "key": "newspaper_part_0",
+      "resolution": 128,
+      "cubes": 10,
+      "slots": {
+        "ware": "city120_newspaper"
       }
     },
     {
@@ -14304,6 +14328,9 @@
     "mcpe_food_jiaozi_basket": 128,
     "mcpe_food_bao_basket": 128,
     "mcpe_food_ac_condenser": 128,
+    "mcpe_food_editable_book": 128,
+    "mcpe_food_legislation": 128,
+    "mcpe_food_newspaper": 128,
     "mcpe_food_public_totem": 128,
     "mcpe_food_asml_lithography": 128,
     "mcpe_food_macbook_air_m5_open": 128,

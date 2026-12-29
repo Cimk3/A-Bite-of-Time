@@ -44,6 +44,42 @@ function paint(key){
   const fan=d>22?4:d<4?2:d%3<1||Math.abs(Math.sin(a*6))*d<.65?3:Math.sin(a*5-d*.18)>0?1:31;
   r(x,y,1,1,x<50?fan:((x+y*.35)%22<4?4:(x+y*.35)%22<6?5:10));
  }
+ if(['editable_book','legislation','newspaper'].includes(key)){
+  const book=key==='editable_book',law=key==='legislation';
+  const paper=book?28:law?26:4,ink=book?15:law?11:0;
+  r(0,32,128,96,paper);
+  if(book){
+   for(let i=0;i<80;i++)r(3+i*19%65,36+i*29%86,2,1,29);
+   for(const pad of [3,6]){
+    for(const x of [pad,71-pad])r(x,34+pad,1,90-pad*2,14);
+    for(const y of [34+pad,123-pad])r(pad,y,72-pad*2,1,14);
+   }
+   t('ATLAS',21,49,15);t('VOL 1',22,105,23);
+   for(let i=-17;i<=17;i++){
+    r(36+i,77-17+Math.abs(i),1,2,15);r(36+i,77+17-Math.abs(i),1,2,15);
+    r(36+i,76,1,2,14);r(35,77+i,2,1,14);
+   }
+   r(33,74,6,6,19);t('N',33,63,5);
+  }else{
+   r(4,37,64,2,law?16:0);t(law?'ACT':'NEWS',law?18:12,42,ink,2);
+   r(4,59,64,1,ink);t(law?'FC  001':'DAILY  08',7,62,ink);
+   for(let j=0;j<13;j++)for(let k=0;k<2;k++)
+    r(5+k*32,73+j*4,27-(j*7+k)%9,1,j%4===0?ink:2);
+   if(law){
+    r(40,98,25,23,26);
+    for(let x=-10;x<=10;x++)for(let y=-10;y<=10;y++){
+     const d=Math.hypot(x,y);
+     if(d<10&&(d>8||d<6))r(52+x,109+y,1,1,16);
+    }
+    t('F',50,106,5);
+   }else{
+    r(4,72,30,28,9);r(22,75,6,6,19);
+    for(let i=0;i<6;i++){const h=6+(i*7)%16;r(4+i*5,100-h,5,h,1);r(5+i*5,102-h,2,2,15)}
+   }
+  }
+  for(let y=35;y<125;y+=3)r(76,y,50,2,y%2?23:5);
+  return {width:128,height:128,pixels:c.data,png:png(128,128,c.data),mer:png(128,128,m.data)};
+ }
  if(panels[key]){
   const [w,h]=panels[key];r(2,34,w,h,31);
   if(screenRegion(key))rect(m,2,34,w,h,[0,13,78,255]);
@@ -105,7 +141,34 @@ export function cityArt(key,layers=1){
    b(x-a,y,z-r+2*r*j/n,2*a,h,2*r/n,i);
   }
  }
- if(key.endsWith('_rack')){
+ if(['editable_book','legislation','newspaper'].includes(key)){
+  const face={up:uv(1,34,70,90)},edge=uv(77,36,48,85);
+  if(key==='editable_book'){
+   hit(-3.4,0,-4.45,6.8,1.42,8.9);
+   b(-3.42,0,-4.45,6.84,.19,8.9,28);
+   b(-3.28,.19,-4.32,6.45,1.05,8.64,23,{north:edge,south:edge,east:edge,west:edge});
+   b(-3.42,1.24,-4.45,6.84,.19,8.9,28,face);
+   b(3.17,.04,-4.46,.43,1.36,8.92,6);
+   for(const z of [-4,-3.56,2.96,3.55])b(3.13,.02,z,.52,1.44,.18,14);
+   for(const x of [-3.44,2.6])for(const z of [-4.47,3.88])b(x,1.43,z,.6,.06,.59,14);
+   b(-1.78,.45,-5.4,.55,.08,1.14,16);
+  }else if(key==='legislation'){
+   hit(-3.74,0,-4.99,7.48,.68,9.98);
+   b(-3.78,0,-5,7.56,.23,10,12);
+   b(-3.42,.23,-4.77,6.99,.39,9.54,23,{north:edge,south:edge,east:edge,west:edge});
+   b(-3.49,.62,-4.65,6.98,.1,9.29,26,face);
+   b(3.52,.23,-5,.35,.62,10,16);
+   for(const z of [-3.7,3.7])b(3.28,.72,z,.57,.22,.32,14);
+   b(-2.28,.23,5,2.52,.12,.51,13);
+   b(-1.57,.72,4.28,3.14,.34,.47,2);
+   for(const x of [-1.31,1.01])b(x,1.06,4.34,.3,.06,.29,3);
+  }else{
+   hit(-4.1,0,-5.39,8.2,.53,10.78);
+   for(let i=0;i<5;i++)b(-4.16+.045*i,.1*i,-5.4+.053*i,8.26,.1,10.7,i%2?3:4,i===4?face:{});
+   b(4.24,.09,-5.18,.24,.36,10.5,4);
+   for(let j=0;j<4;j++)b(-3.94+j*.15,.5+j*.045,4.9,.15,.045,.69,5);
+  }
+ }else if(key.endsWith('_rack')){
   const snack=key==='snack_rack',trim=snack?16:6;
   hit(-15.75,0,-5.8,31.5,16,12);hit(-15.75,16,-4.55,31.5,16,10.9);
   // Flush end caps and load rails allow both horizontal runs and upper bays.

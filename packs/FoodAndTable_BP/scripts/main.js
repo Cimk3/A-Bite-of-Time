@@ -1,3 +1,4 @@
+import { openManuscript } from "./manuscripts.js";
 import { BlockPermutation, GameMode, ItemStack, system, world } from "@minecraft/server";
 import { ActionFormData, MessageFormData } from "@minecraft/server-ui";
 import { compatibleVessels, menuCategories, recipeCategory, cropByBlock, foodById, foodByServing, id, label, recipes, servingKey, stations, vessels } from "./catalog.js";
@@ -233,6 +234,11 @@ function cropInteract(p, b) {
     }
 }
 system.beforeEvents.startup.subscribe(event => {
+    event.itemComponentRegistry.registerCustomComponent('mcpe_food:manuscript', {
+        onUse({ source, itemStack }) { if (itemStack && !source.isSneaking)
+            system.run(() => { if (source.isValid)
+                void openManuscript(source, itemStack); }); }
+    });
     event.blockComponentRegistry.registerCustomComponent('mcpe_food:appliance', { onTick({ block }) { applianceTick(block); } });
     event.blockComponentRegistry.registerCustomComponent("mcpe_food:kitchen", {
         onPlayerInteract({ player, block }) {
