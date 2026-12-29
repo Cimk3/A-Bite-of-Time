@@ -1,4 +1,5 @@
-import { cityDisplayKeys, boardByItem, rackIds, basketIds, basketState } from './patch-120-catalog.js';
+import { edition, openManuscript, readPlaced, restorePublication } from './manuscripts.js';
+import { publicationIds, cityDisplayKeys, boardByItem, rackIds, basketIds, basketState } from './patch-120-catalog.js';
 import { tradeById, tradeSupportIds } from './patch-110-catalog.js';
 import { collision106ById, collisionPartId, collisionSlice } from './patch-106-collision.js';
 import { laptopSpawnEvent } from './electronics-catalog.js';
@@ -596,7 +597,7 @@ function drops(r) {
     const serving = foodByServing.get(r.definition);
     return serving ? [id(serving.vessel.key), id(serving.food.key)] : [r.definition];
 }
-export function removeDecor(requested, drop) {
+export function removeDecor(requested, drop, collecting = false) {
     const r = records.get(requested.uid);
     if (!r || locks.has(r.uid))
         return;
@@ -611,9 +612,9 @@ export function removeDecor(requested, drop) {
                 if (child.uid !== r.uid && child.dimension === r.dimension && ((child.kind !== 'ad' && cells.some(p => same(p, child.support))) || (isPanel(child) && posterCells(child).some(p => cells.some(c => same(p, c))))))
                     removeDecor(child, drop);
         }
-        if (drop)
+        if (drop || (r.manuscript && !collecting))
             for (const key of drops(r))
-                spawned.push(dim(r).spawnItem(new ItemStack(key), { x: r.support.x + .5, y: r.support.y + (r.mount === 'ceiling' ? -1 : 1), z: r.support.z + .5 }));
+                spawned.push(dim(r).spawnItem(r.manuscript ? restorePublication(key, r.manuscript) : new ItemStack(key), { x: r.support.x + .5, y: r.support.y + (r.mount === 'ceiling' ? -1 : 1), z: r.support.z + .5 }));
         if (r.kind === 'appliance')
             for (const [i, p] of applianceCells(r).entries()) {
                 const block = safeBlock(r, p);
@@ -1180,7 +1181,39 @@ function syncSolidSlots(r) {
         if (String(e.getDynamicProperty('mcpe_food:part')).startsWith('slot') && !wanted.has(String(e.getDynamicProperty('mcpe_food:part'))))
             e.remove();
 }
+async function placedPublication(p, r) {
+    const c = io.inventory(p), slot = p.selectedSlotIndex;
+    if (!c || c.getItem(slot) || !click(p, r.uid))
+        return;
+    const valid = () => assertCurrent(p, r) && p.selectedSlotIndex === slot && !c.getItem(slot);
+    const form = new ActionFormData().title('出版与公文');
+    if (r.manuscript)
+        form.button('阅读');
+    form.button('收回');
+    const a = await form.show(p);
+    if (a.canceled || !valid())
+        return;
+    if (r.manuscript && a.selection === 0) {
+        await readPlaced(p, r.manuscript, valid);
+        return;
+    }
+    if (a.selection !== (r.manuscript ? 1 : 0) || locks.has(r.uid))
+        return;
+    const stack = r.manuscript ? restorePublication(r.definition, r.manuscript) : new ItemStack(r.definition);
+    c.setItem(slot, stack);
+    try {
+        removeDecor(r, false, true);
+        if (records.has(r.uid))
+            c.setItem(slot, undefined);
+    }
+    catch (e) {
+        c.setItem(slot, undefined);
+        throw e;
+    }
+}
 async function solid090Interact(p, r) {
+    if (publicationIds.has(r.definition) && assertCurrent(p, r))
+        return placedPublication(p, r);
     if (!assertCurrent(p, r))
         return;
     const spec = patch090ById.get(r.definition);
@@ -1335,6 +1368,16 @@ function createSolid090(p, support, definition, wallFace, aligned, rackParent) {
         return;
     const r = { version: 1, uid: '', revision: 0, dimension: support.dimension.id,
         support: { ...support.location }, kind: 'solid090', definition, ...(wide ? { wideBoard: true } : {}), ...(rackParent ? { rackParent } : {}), direction: aligned ?? wallFace ?? facingPlayer(p.location, support.location, p.getRotation().y), native: false, nativeFacing: 'normal', nativeGrid: 1, slots: Array(spec.slots ?? 0).fill(null) };
+    const document = publicationIds.has(definition) ? container.getItem(selected) : undefined;
+    if (document) {
+        if (!p.isSneaking || document.amount !== 1)
+            return;
+        const ref = edition(document);
+        if (ref) {
+            restorePublication(definition, ref);
+            r.manuscript = ref;
+        }
+    }
     const positions = occupiedCells(r);
     if (!near(p, r) || !placementAllowed(p, r, nativeSupports(r), wallFace ? isWallSupport : b => supportsNative(r, b)))
         return;
@@ -1357,6 +1400,8 @@ function createSolid090(p, support, definition, wallFace, aligned, rackParent) {
         blocks.forEach((block, i) => block.setPermutation(permutations[i]));
         if (wholeSceneKeys.has(spec.key))
             synchronize(r);
+        if (document)
+            container.setItem(selected, undefined);
     }
     catch (error) {
         for (const e of visuals(r))
@@ -1464,6 +1509,12 @@ export function handleDecorBlock(event) {
         return true;
     }
     const p = event.player, block = event.block, face = String(event.blockFace).toLowerCase(), c = io.inventory(p), hand = c?.getItem(p.selectedSlotIndex), ad = hand && adById.get(hand.typeId);
+    if (hand && publicationIds.has(hand.typeId) && !p.isSneaking) {
+        event.cancel = true;
+        if (event.isFirstEvent)
+            run(p, () => openManuscript(p, hand));
+        return true;
+    }
     if (hand && hand.typeId.startsWith('mcpe_food:') && (patch095Keys.has(hand.typeId.slice('mcpe_food:'.length)) || districtKeys.has(hand.typeId.slice('mcpe_food:'.length)) || tradeById.has(hand.typeId)) && !isCreative(p)) {
         event.cancel = true;
         return true;
@@ -1505,8 +1556,15 @@ export function handleDecorBlock(event) {
     if (hand && patch090ById.get(hand.typeId)?.kind === 'solid' && face === 'up') {
         event.cancel = true;
         if (event.isFirstEvent) {
-            const definition = hand.typeId;
-            run(p, () => createSolid090(p, block, definition));
+            const definition = hand.typeId, slot = p.selectedSlotIndex;
+            run(p, () => {
+                if (publicationIds.has(definition)) {
+                    const current = io.inventory(p)?.getItem(slot);
+                    if (p.selectedSlotIndex !== slot || current?.typeId !== definition || edition(current) !== edition(hand))
+                        return;
+                }
+                createSolid090(p, block, definition);
+            });
         }
         return true;
     }

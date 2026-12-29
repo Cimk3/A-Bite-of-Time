@@ -372,7 +372,7 @@ test('trade props place natively in every direction and recover their backing an
   const normals={north:[0,-1],east:[1,0],south:[0,1],west:[-1,0]};
   for(const d of [...tradeProps,...cityProps])for(const [direction,[x,z]] of Object.entries(normals)){
     const {dimension,player,base}=setup();
-    player.mode='Creative';player.isSneaking=d.key==='smart_board'||d.key==='chalk_board';player.location={x:.5+x*3,y:1,z:.5+z*3};
+    player.mode='Creative';player.isSneaking=d.group==='publications'||d.key==='smart_board'||d.key==='chalk_board';player.location={x:.5+x*3,y:1,z:.5+z*3};
     const right=nativeRight(direction);
     for(let level=0;level<(d.wallOnly?d.height:1);level++)for(let i=0;i<d.size[0];i++){
       dimension.put('minecraft:stone',{x:right.x*i,y:level,z:right.z*i});
@@ -475,4 +475,54 @@ test('rack bays align from either top cell and join on the side, upper bay follo
  removeDecor(lower,false);reconcileDecor();reconcileDecor();
  assert.equal(saved().length,1);assert.equal(saved()[0].support.x,-2);
  assert.ok(dimension.getBlock({x:0,y:3,z:0}).isAir);
+});
+
+const {openManuscript,edition,links,pages}=await import('../.build/manuscripts.js');
+async function manuscript(p,...answers){
+ state.responses.push(...answers.map(a=>Array.isArray(a)?{formValues:a}:{selection:a}));
+ await openManuscript(p,p.container.getItem(p.selectedSlotIndex));
+}
+test('signed legislation keeps old copies, checks identity and rejects concurrent revisions',async()=>{
+ const {player:p,dimension}=setup();p.mode='Creative';
+ p.container.setItem(0,new ItemStack('mcpe_food:legislation'));
+ await manuscript(p,0,['条例','市议会','市政府'],1,['初版正文'],4,0);
+ const ref=edition(p.container.getItem(0));
+ assert.match(ref,/:1$/);
+ await manuscript(p,1);
+ const admin=new FakePlayer(dimension);admin.mode='Creative';admin.container.setItem(0,p.container.getItem(1));
+ await manuscript(admin);
+ assert.deepEqual(state.forms.at(-1).buttons,['阅读','制作副本']);
+ admin.tags.add('fc_editor_admin');admin.name='Editor';
+ await manuscript(admin,2);await manuscript(p,2);
+ admin.selectedSlotIndex=1;p.selectedSlotIndex=2;
+ const revision=[0,['条例','市议会','市政府','修正第一条'],1,['新版正文'],4,0];
+ await manuscript(admin,...revision);await manuscript(p,...revision);
+ assert.match(p.actions.at(-1),/已有新版/);
+ assert.match(edition(p.container.getItem(2)),/^draft:/);
+ assert.equal(edition(p.container.getItem(1)),ref);
+ p.selectedSlotIndex=1;
+ await manuscript(p,0,0,0);
+ const views=state.forms.filter(f=>f.body?.includes('正文'));
+ assert.match(views.at(-2).body,/初版正文/);assert.match(views.at(-1).body,/Tester.*\n.*Editor\n修正第一条[\s\S]+新版正文/);
+ assert.equal(edition(p.container.getItem(1)),ref);
+});
+test('book and newspaper preserve text and edition through placement and collection',async()=>{
+ for(const key of ['editable_book','newspaper']){
+  const {player:p,base,dimension}=setup();p.mode='Creative';
+  p.container.setItem(0,new ItemStack('mcpe_food:'+key));
+  await manuscript(p,0,['头条','名字','日期'],1,['甲\\n\\n乙'],2,1,['追加'],4,0);
+  const ref=edition(p.container.getItem(0));assert.match(ref,/:1$/);
+  p.isSneaking=true;interact(p,base);await tick();
+  assert.equal(saved()[0]?.manuscript,ref);assert.equal(p.container.getItem(0),undefined);
+  p.isSneaking=false;system.currentTick+=10;
+  const block=dimension.getBlock({x:0,y:1,z:0});
+  state.responses.push({selection:0});interact(p,block);await tick();
+  assert.match(state.forms.at(-1).body,/甲\n\n乙追加/);
+  system.currentTick+=10;state.responses.push({selection:1});interact(p,block);await tick();
+  assert.equal(saved().length,0);assert.equal(edition(p.container.getItem(0)),ref);
+ }
+});
+test('publication links and continuous text preserve Unicode and paragraphs',()=>{
+ assert.deepEqual(links('见 https://a.example/x?q=1。https://a.example/x?q=1，http://b.example/。'),['https://a.example/x?q=1','http://b.example/']);
+ assert.deepEqual(pages('甲😀\n乙',2),['甲😀','\n乙']);
 });

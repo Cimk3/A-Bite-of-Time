@@ -1,3 +1,4 @@
+import {openManuscript} from "./manuscripts.js";
 import { BlockPermutation, GameMode, ItemStack, system, world } from "@minecraft/server";
 import type { Block, Container, Player, Vector3 } from "@minecraft/server";
 import { ActionFormData, MessageFormData } from "@minecraft/server-ui";
@@ -178,6 +179,9 @@ function cropInteract(p: Player, b: Block): void {
   }
 }
 system.beforeEvents.startup.subscribe(event => {
+  event.itemComponentRegistry.registerCustomComponent('mcpe_food:manuscript',{
+    onUse({source,itemStack}){if(itemStack&&!source.isSneaking)system.run(()=>{if(source.isValid)void openManuscript(source,itemStack);});}
+  });
   event.blockComponentRegistry.registerCustomComponent('mcpe_food:appliance',{onTick({block}){applianceTick(block);}});
   event.blockComponentRegistry.registerCustomComponent("mcpe_food:kitchen", {
     onPlayerInteract({ player, block }) {

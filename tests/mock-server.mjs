@@ -4,7 +4,11 @@ export const GameMode={Creative:'Creative',Survival:'Survival',Spectator:'Specta
 export class ItemStack{
   constructor(typeId,amount=1){this.typeId=typeId;this.amount=amount;this.nameTag=undefined;}
   get maxAmount(){if(this.typeId.endsWith('_bucket')&&this.typeId!=='minecraft:bucket')return 1;return this.typeId==='minecraft:bucket'?16:this.typeId.startsWith('mcpe_food:')&&!['rice','tea','tofu','cream','dough','cheese'].some(k=>this.typeId===`mcpe_food:${k}`)?16:64;}
-  clone(){return Object.assign(new ItemStack(this.typeId,this.amount),{nameTag:this.nameTag});}
+  dynamic=new Map();
+  getDynamicProperty(k){return this.dynamic.get(k);}
+  setDynamicProperty(k,v){this.dynamic.set(k,v);}
+  setLore(v){this.lore=v;}
+  clone(){return Object.assign(new ItemStack(this.typeId,this.amount),{nameTag:this.nameTag,dynamic:new Map(this.dynamic),lore:this.lore});}
   isStackableWith(other){return this.typeId===other.typeId&&this.nameTag===other.nameTag;}
 }
 export class BlockPermutation{
@@ -76,6 +80,7 @@ export class FakePlayer{
   getViewDirection(){return {x:0,y:1,z:0};}
   getBlockFromViewDirection(){return undefined;}
   tryTeleport(location){this.location={...location};return true;}
+  name="Tester";sendMessage(t){this.actions.push(t);}
   hasTag(tag){return this.tags.has(tag);} playSound(){} getGameMode(){return this.mode;}getRotation(){return {x:0,y:0};}
 }
 export const system={currentTick:100,beforeEvents:{startup:{subscribe:callback=>callback({blockComponentRegistry:{registerCustomComponent:(key,value)=>state.components.set(key,value)},itemComponentRegistry:{registerCustomComponent:(key,value)=>state.components.set(key,value)}})}},run:callback=>state.queue.push(callback),runInterval:callback=>{state.intervals.push(callback);return state.intervals.length;}};
