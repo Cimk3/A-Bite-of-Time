@@ -1,6 +1,6 @@
-# 方寸街区 Lite 1.2.1
+# 方寸街区 Lite 1.2.2
 
-供普通画质和低配置设备使用。下载 `FangcunDistrict-Lite-1.2.1.mcaddon`，只启用带 Lite 标识的行为包和资源包。创造模式执行 `/function mcpe_food/tasting_120`。
+供普通画质和低配置设备使用。下载 `FangcunDistrict-Lite-1.2.2.mcaddon`，只启用带 Lite 标识的行为包和资源包。创造模式执行 `/function mcpe_food/publications`。
 
 - 图标统一 32×32，按透明度加权缩小，减少透明边沿的黑边。常规 128×128 色图降至 64×64，大幅广告和屏幕按比例缩小。移除 PBR 声明、材质集与 MER。
 - 保留标准版的模型、碰撞、堆叠、物品 ID、配方和脚本。黑板默认 5×2 格，潜行放置为 3×1 格。点货架顶面叠放、左右端面并排接放。饺子和小笼包蒸笼可混叠四层，空手取下顶层。
@@ -46,7 +46,7 @@
 
 | 命令 | 用途 |
 |---|---|
-| `/function mcpe_food/tasting_120` | 领取 1.2.0 全部 19 件新品 |
+| `/function mcpe_food/publications` | 领取 1.2.0 全部 19 件新品 |
 | `/function mcpe_food/tasting_new` | 领取原有街区展示物品 |
 | `/function mcpe_food/laboratory_equipment` | 实验设备 |
 | `/function mcpe_food/medical_equipment` | 医疗器械 |
