@@ -1,3 +1,8 @@
+import {servings,dishes} from '../.build/catalog.js';
+const glass=k=>k==='wine_glass'||k==='glass';
+const revisions125=new Set(['service_bell','glass','wine_glass',...servings.filter(s=>glass(s.vessel.key)).map(s=>s.key)]);
+const icon125=new Set([...revisions125,...dishes.filter(d=>glass(d.vessel)).map(d=>d.key)]);
+const shelves125=['bookshop_bookcase','store_wall_shelving','store_island_shelving'];
 import {refined106Keys} from '../tools/patch-106-art.mjs';
 import {refreshed096Keys} from '../.build/patch-096-catalog.js';
 
@@ -7,7 +12,9 @@ const districtRefinements=[...fixedLaptopKeys,'ft_government_desktop','ft_govern
 export function refresh096Visual(path){
   const name=path.split('/').at(-1);
   if(!/(?:^|\/)(?:models|textures)\//.test(path))return false;
-  for(const key of [...refreshed096Keys,...districtRefinements,...refined106Keys]){
+  if(icon125.has(name.replace(/\.png$/,''))||revisions125.has(name.replace(/^surface_/,'').replace(/\.geo\.json$/,'')))return true;
+  if(/^(?:ware_glass|ware_wine_glass|service_service_bell)(?:_mer)?\.png$/.test(name))return true;
+  for(const key of [...shelves125,...refreshed096Keys,...districtRefinements,...refined106Keys]){
     if(name===key+'.geo.json'||name==='surface_'+key+'.geo.json'||name===key+'.png')return true;
     if(name.startsWith(key+'_part_')&&name.endsWith('.geo.json'))return true;
     if(new RegExp('^(?:patch(?:072|073|074|080|082|090)_|scenario_|device_)'+key+'(?:_mer)?\\.png$').test(name))return true;
@@ -16,7 +23,7 @@ export function refresh096Visual(path){
 }
 export function refresh096Block(path){
   const name=path.split('/').at(-1);
-  return /^(?:packs\/FoodAndTable_BP\/)?blocks\//.test(path)&&[...refreshed096Keys,...refined106Keys,'silver_laptop_open','gaming_laptop_open','thinkpad_open','macbook_open','thinkbook16_plus_open'].some(k=>name===k+'.json'||new RegExp('^'+k+'_part_\\d+\\.json$').test(name));
+  return /^(?:packs\/FoodAndTable_BP\/)?blocks\//.test(path)&&[...shelves125,...revisions125,...refreshed096Keys,...refined106Keys,'silver_laptop_open','gaming_laptop_open','thinkpad_open','macbook_open','thinkbook16_plus_open'].some(k=>name===k+'.json'||new RegExp('^'+k+'_part_\\d+\\.json$').test(name));
 }
 
 export function expectedSharedOutputChange(path){

@@ -1,4 +1,4 @@
-# 1.2.2 菜品与器皿索引
+# 1.2.5 菜品与器皿索引
 
 106 种可食成品，8 种不可食展示配菜，2 款静态铜锅，15 种餐具，3 款酒瓶摆件。新增内容通过创造物品栏或分组试用命令获取。
 
@@ -576,39 +576,6 @@
 - NovaCare呼吸机 / mcpe_food:novacare_ventilator
 - NovaCare CRRT / mcpe_food:novacare_crrt
 
-## 0.9.5 新品
-
-### 电影院
-
-- 爆米花机 / mcpe_food:cinema_popcorn_machine / 1×1×2
-- 双口饮料机 / mcpe_food:cinema_dual_dispenser / 1×1×1
-- 灯箱海报柜 / mcpe_food:cinema_poster_lightbox / 2×0.25×3
-
-### 音乐工作室
-
-- 调音台 / mcpe_food:studio_mixing_console / 2×1×0.5
-- 监听音箱 / mcpe_food:studio_monitor_speaker / 1×1×1
-
-### 健身房
-
-- 跑步机 / mcpe_food:gym_treadmill / 1×2×1.5
-- 深蹲架 / mcpe_food:gym_squat_rack / 2×2×3
-- 可调卧推凳 / mcpe_food:gym_incline_bench / 1×2×1
-- 三层哑铃架 / mcpe_food:gym_dumbbell_rack / 2×1×1.5
-- 拉索训练器 / mcpe_food:gym_cable_machine / 2×1×3
-- 瑜伽垫收纳架 / mcpe_food:gym_mat_rack / 1×1×1.5
-- 拳击沙袋 / mcpe_food:gym_punching_bag / 1×1×3
-
-## 0.9.7 新品
-
-- 医用磁共振设备 / mcpe_food:medical_mri_scanner
-- 互动电脑 · Linux 模拟器 / mcpe_food:linux_desktop_computer
-- 阳澄湖大闸蟹 / mcpe_food:yangcheng_hairy_crab
-- 潮州卤水鹅 / mcpe_food:chaozhou_braised_goose
-- 潮州蚝烙 / mcpe_food:chaozhou_oyster_omelette
-- 福果甜芋泥 / mcpe_food:ginkgo_taro_paste
-- 方寸健身广告屏 / mcpe_food:gym_ad_screen_4x2
-
 ## 0.9.9 社区邮局
 
 - 邮政柜台 / mcpe_food:postal_counter / 3×1×1
@@ -703,3 +670,17 @@
 - 可编辑书籍 / mcpe_food:editable_book
 - 法案文件 / mcpe_food:legislation
 - 报纸 / mcpe_food:newspaper
+
+## 1.2.5
+
+- 洗漱用品货架 / mcpe_food:wash_rack
+- 厨具货架 / mcpe_food:kitchen_rack
+- iPhone X · 深空灰 / mcpe_food:phone_x_gray
+- iPhone X · 银白色 / mcpe_food:phone_x_silver
+- iPhone 18 Pro Max · 深海蓝 / mcpe_food:phone_18_blue
+- iPhone 18 Pro Max · 赤焰橙 / mcpe_food:phone_18_orange
+- AR15 步枪 / mcpe_food:ar15
+- XM1014 霰弹枪 / mcpe_food:xm1014
+- HK416 步枪 / mcpe_food:hk416
+- MP5 冲锋枪 / mcpe_food:mp5
+- 警棍 / mcpe_food:baton

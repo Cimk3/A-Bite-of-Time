@@ -10,6 +10,8 @@
 
 目标环境为 Minecraft 基岩版国际正式版 26.52 的 Windows 和安卓客户端。客户端、触屏、普通模式、官方灵动视效、联机及性能结果见[验证记录](docs/VALIDATION.md)。
 
+1.2.5 新增 4 款手机、2 款货架与 5 件军警装备。执行 `/function mcpe_food/tasting_125`。[操作说明](docs/RELEASE_v1.2.5.md) · [草图](docs/SKETCH_1.2.5.svg) · [离线预览](previews/edition-125.png)
+
 1.2.2 新增「出版与公文」，可编辑书籍、法案文件和报纸。创造模式执行 `/function mcpe_food/publications`。[编辑、署名、管理员授权与历史版本](docs/RELEASE_v1.2.2.md)
 
 1.2.1 支持 5×2 格黑板、货架连续组合和四层混合蒸笼。[操作与联机说明](docs/RELEASE_v1.2.1.md)

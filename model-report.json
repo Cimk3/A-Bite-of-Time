@@ -1,5 +1,5 @@
 {
-  "version": "1.2.2",
+  "version": "1.2.5",
   "models": [
     {
       "key": "egg_fried_rice_serving",
@@ -922,7 +922,7 @@
     {
       "key": "green_tea_on_glass",
       "resolution": 128,
-      "cubes": 52,
+      "cubes": 125,
       "slots": {
         "food": "food_green_tea",
         "ware": "ware_glass"
@@ -940,7 +940,7 @@
     {
       "key": "black_coffee_on_glass",
       "resolution": 128,
-      "cubes": 52,
+      "cubes": 125,
       "slots": {
         "food": "food_black_coffee",
         "ware": "ware_glass"
@@ -958,7 +958,7 @@
     {
       "key": "milk_tea_serving",
       "resolution": 128,
-      "cubes": 57,
+      "cubes": 130,
       "slots": {
         "food": "food_milk_tea",
         "ware": "ware_glass"
@@ -976,7 +976,7 @@
     {
       "key": "strawberry_shake_serving",
       "resolution": 128,
-      "cubes": 59,
+      "cubes": 132,
       "slots": {
         "food": "food_strawberry_shake",
         "ware": "ware_glass"
@@ -994,7 +994,7 @@
     {
       "key": "tomato_juice_serving",
       "resolution": 128,
-      "cubes": 53,
+      "cubes": 126,
       "slots": {
         "food": "food_tomato_juice",
         "ware": "ware_glass"
@@ -1012,7 +1012,7 @@
     {
       "key": "hot_chocolate_on_glass",
       "resolution": 128,
-      "cubes": 57,
+      "cubes": 130,
       "slots": {
         "food": "food_hot_chocolate",
         "ware": "ware_glass"
@@ -2110,7 +2110,7 @@
     {
       "key": "baijiu_serving",
       "resolution": 128,
-      "cubes": 89,
+      "cubes": 162,
       "slots": {
         "food": "food_baijiu",
         "ware": "ware_glass"
@@ -2128,7 +2128,7 @@
     {
       "key": "premium_baijiu_serving",
       "resolution": 128,
-      "cubes": 89,
+      "cubes": 162,
       "slots": {
         "food": "food_premium_baijiu",
         "ware": "ware_glass"
@@ -2146,7 +2146,7 @@
     {
       "key": "premium_red_wine_serving",
       "resolution": 128,
-      "cubes": 89,
+      "cubes": 162,
       "slots": {
         "food": "food_premium_red_wine",
         "ware": "ware_glass"
@@ -2164,7 +2164,7 @@
     {
       "key": "premium_red_wine_on_wine_glass",
       "resolution": 128,
-      "cubes": 168,
+      "cubes": 225,
       "slots": {
         "food": "food_premium_red_wine",
         "ware": "ware_wine_glass"
@@ -2173,7 +2173,7 @@
     {
       "key": "cola_serving",
       "resolution": 128,
-      "cubes": 137,
+      "cubes": 210,
       "slots": {
         "food": "food_cola",
         "ware": "ware_glass"
@@ -2650,7 +2650,7 @@
     {
       "key": "tieguanyin_on_glass",
       "resolution": 128,
-      "cubes": 64,
+      "cubes": 137,
       "slots": {
         "food": "food_tieguanyin",
         "ware": "ware_glass"
@@ -3008,7 +3008,7 @@
     {
       "key": "glass",
       "resolution": 128,
-      "cubes": 49,
+      "cubes": 122,
       "slots": {
         "ware": "ware_glass"
       }
@@ -3056,7 +3056,7 @@
     {
       "key": "wine_glass",
       "resolution": 128,
-      "cubes": 106,
+      "cubes": 163,
       "slots": {
         "ware": "ware_wine_glass"
       }
@@ -3861,6 +3861,174 @@
       "cubes": 1,
       "slots": {
         "ware": "city120_public_totem"
+      }
+    },
+    {
+      "key": "wash_rack_part_0",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_wash_rack"
+      }
+    },
+    {
+      "key": "wash_rack_part_1",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_wash_rack"
+      }
+    },
+    {
+      "key": "wash_rack_part_2",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_wash_rack"
+      }
+    },
+    {
+      "key": "wash_rack_part_3",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_wash_rack"
+      }
+    },
+    {
+      "key": "kitchen_rack_part_0",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_kitchen_rack"
+      }
+    },
+    {
+      "key": "kitchen_rack_part_1",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_kitchen_rack"
+      }
+    },
+    {
+      "key": "kitchen_rack_part_2",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_kitchen_rack"
+      }
+    },
+    {
+      "key": "kitchen_rack_part_3",
+      "resolution": 128,
+      "cubes": 1,
+      "slots": {
+        "ware": "city120_kitchen_rack"
+      }
+    },
+    {
+      "key": "phone_x_gray_part_0",
+      "resolution": 128,
+      "cubes": 86,
+      "slots": {
+        "ware": "city120_phone_x_gray"
+      }
+    },
+    {
+      "key": "phone_x_gray_part_0_screen",
+      "resolution": 128,
+      "cubes": 86,
+      "slots": {
+        "ware": "city120_phone_x_gray"
+      }
+    },
+    {
+      "key": "phone_x_silver_part_0",
+      "resolution": 128,
+      "cubes": 86,
+      "slots": {
+        "ware": "city120_phone_x_silver"
+      }
+    },
+    {
+      "key": "phone_x_silver_part_0_screen",
+      "resolution": 128,
+      "cubes": 86,
+      "slots": {
+        "ware": "city120_phone_x_silver"
+      }
+    },
+    {
+      "key": "phone_18_blue_part_0",
+      "resolution": 128,
+      "cubes": 111,
+      "slots": {
+        "ware": "city120_phone_18_blue"
+      }
+    },
+    {
+      "key": "phone_18_blue_part_0_screen",
+      "resolution": 128,
+      "cubes": 111,
+      "slots": {
+        "ware": "city120_phone_18_blue"
+      }
+    },
+    {
+      "key": "phone_18_orange_part_0",
+      "resolution": 128,
+      "cubes": 111,
+      "slots": {
+        "ware": "city120_phone_18_orange"
+      }
+    },
+    {
+      "key": "phone_18_orange_part_0_screen",
+      "resolution": 128,
+      "cubes": 111,
+      "slots": {
+        "ware": "city120_phone_18_orange"
+      }
+    },
+    {
+      "key": "ar15_part_0",
+      "resolution": 128,
+      "cubes": 109,
+      "slots": {
+        "ware": "city120_ar15"
+      }
+    },
+    {
+      "key": "xm1014_part_0",
+      "resolution": 128,
+      "cubes": 90,
+      "slots": {
+        "ware": "city120_xm1014"
+      }
+    },
+    {
+      "key": "hk416_part_0",
+      "resolution": 128,
+      "cubes": 125,
+      "slots": {
+        "ware": "city120_hk416"
+      }
+    },
+    {
+      "key": "mp5_part_0",
+      "resolution": 128,
+      "cubes": 95,
+      "slots": {
+        "ware": "city120_mp5"
+      }
+    },
+    {
+      "key": "baton_part_0",
+      "resolution": 128,
+      "cubes": 50,
+      "slots": {
+        "ware": "city120_baton"
       }
     },
     {
@@ -6836,7 +7004,7 @@
     {
       "key": "bookshop_bookcase",
       "resolution": 128,
-      "cubes": 49,
+      "cubes": 50,
       "slots": {
         "ware": "patch100_bookshop_bookcase"
       }
@@ -6924,7 +7092,7 @@
     {
       "key": "store_wall_shelving",
       "resolution": 128,
-      "cubes": 81,
+      "cubes": 82,
       "slots": {
         "ware": "patch100_store_wall_shelving"
       }
@@ -6964,7 +7132,7 @@
     {
       "key": "store_island_shelving",
       "resolution": 128,
-      "cubes": 116,
+      "cubes": 119,
       "slots": {
         "ware": "patch100_store_island_shelving"
       }
@@ -7866,7 +8034,7 @@
     {
       "key": "service_bell",
       "resolution": 128,
-      "cubes": 96,
+      "cubes": 184,
       "slots": {
         "ware": "service_service_bell"
       }
@@ -9823,7 +9991,7 @@
     },
     {
       "key": "surface_glass",
-      "cubes": 49,
+      "cubes": 122,
       "resolution": 128
     },
     {
@@ -9853,7 +10021,7 @@
     },
     {
       "key": "surface_wine_glass",
-      "cubes": 106,
+      "cubes": 163,
       "resolution": 128
     },
     {
@@ -10428,7 +10596,7 @@
     },
     {
       "key": "surface_green_tea_on_glass",
-      "cubes": 52,
+      "cubes": 125,
       "resolution": 128
     },
     {
@@ -10438,7 +10606,7 @@
     },
     {
       "key": "surface_black_coffee_on_glass",
-      "cubes": 52,
+      "cubes": 125,
       "resolution": 128
     },
     {
@@ -10448,7 +10616,7 @@
     },
     {
       "key": "surface_milk_tea_serving",
-      "cubes": 57,
+      "cubes": 130,
       "resolution": 128
     },
     {
@@ -10458,7 +10626,7 @@
     },
     {
       "key": "surface_strawberry_shake_serving",
-      "cubes": 59,
+      "cubes": 132,
       "resolution": 128
     },
     {
@@ -10468,7 +10636,7 @@
     },
     {
       "key": "surface_tomato_juice_serving",
-      "cubes": 53,
+      "cubes": 126,
       "resolution": 128
     },
     {
@@ -10478,7 +10646,7 @@
     },
     {
       "key": "surface_hot_chocolate_on_glass",
-      "cubes": 57,
+      "cubes": 130,
       "resolution": 128
     },
     {
@@ -11088,7 +11256,7 @@
     },
     {
       "key": "surface_baijiu_serving",
-      "cubes": 89,
+      "cubes": 162,
       "resolution": 128
     },
     {
@@ -11098,7 +11266,7 @@
     },
     {
       "key": "surface_premium_baijiu_serving",
-      "cubes": 89,
+      "cubes": 162,
       "resolution": 128
     },
     {
@@ -11108,7 +11276,7 @@
     },
     {
       "key": "surface_premium_red_wine_serving",
-      "cubes": 89,
+      "cubes": 162,
       "resolution": 128
     },
     {
@@ -11118,12 +11286,12 @@
     },
     {
       "key": "surface_premium_red_wine_on_wine_glass",
-      "cubes": 168,
+      "cubes": 225,
       "resolution": 128
     },
     {
       "key": "surface_cola_serving",
-      "cubes": 137,
+      "cubes": 210,
       "resolution": 128
     },
     {
@@ -11608,7 +11776,7 @@
     },
     {
       "key": "surface_tieguanyin_on_glass",
-      "cubes": 64,
+      "cubes": 137,
       "resolution": 128
     },
     {
@@ -11683,7 +11851,7 @@
     },
     {
       "key": "surface_service_bell",
-      "cubes": 96,
+      "cubes": 184,
       "resolution": 128
     },
     {
@@ -13028,7 +13196,7 @@
     },
     {
       "key": "surface_bookshop_bookcase",
-      "cubes": 49,
+      "cubes": 50,
       "resolution": 128
     },
     {
@@ -13048,12 +13216,12 @@
     },
     {
       "key": "surface_store_wall_shelving",
-      "cubes": 81,
+      "cubes": 82,
       "resolution": 128
     },
     {
       "key": "surface_store_island_shelving",
-      "cubes": 116,
+      "cubes": 119,
       "resolution": 128
     },
     {
@@ -13224,6 +13392,16 @@
     {
       "key": "surface_chalk_board_wide",
       "cubes": 30,
+      "resolution": 128
+    },
+    {
+      "key": "surface_wash_rack",
+      "cubes": 233,
+      "resolution": 128
+    },
+    {
+      "key": "surface_kitchen_rack",
+      "cubes": 243,
       "resolution": 128
     },
     {
@@ -14332,6 +14510,17 @@
     "mcpe_food_legislation": 128,
     "mcpe_food_newspaper": 128,
     "mcpe_food_public_totem": 128,
+    "mcpe_food_wash_rack": 128,
+    "mcpe_food_kitchen_rack": 128,
+    "mcpe_food_phone_x_gray": 128,
+    "mcpe_food_phone_x_silver": 128,
+    "mcpe_food_phone_18_blue": 128,
+    "mcpe_food_phone_18_orange": 128,
+    "mcpe_food_ar15": 128,
+    "mcpe_food_xm1014": 128,
+    "mcpe_food_hk416": 128,
+    "mcpe_food_mp5": 128,
+    "mcpe_food_baton": 128,
     "mcpe_food_asml_lithography": 128,
     "mcpe_food_macbook_air_m5_open": 128,
     "mcpe_food_legion_laptop_open": 128,

@@ -47,16 +47,39 @@ export function vesselCubes(key){
     ring(a,0,h-.07,0,r-.1,s-.1,.1,.17,v.theme==='black_gold'?3:1,mat);
     disc(a,0,.77,0,r*.66,s*.66,.12,4,mat,9);
   }else if(v.family==='wine_glass'){
-    disc(a,0,.05,0,2.3,2.3,.22,12,mat,10);add(a,-.15,.27,-.15,.3,4.1,.3,12,mat);
-    disc(a,0,4.3,0,.72,.72,.15,12,mat,7);
-    for(let j=0;j<3;j++)ring(a,0,4.5+j*1.7,0,.65+j*.48,.65+j*.48,.12,.12,12,mat,16);
-    ring(a,0,h-.15,0,2.1,2.1,.16,.12,12,mat,16);
-    for(let i=0;i<8;i++)for(let j=0;j<3;j++){const t=i*Math.PI/4,r=.65+j*.48,length=Math.hypot(1.7,.48)+.06;add(a,Math.sin(t)*(r+.24)-.05,4.5+(j+.5)*1.7-length/2,Math.cos(t)*(r+.24)-.05,.1,length,.1,12,mat,[Math.atan2(.48,1.7)/RAD,t/RAD,0]);}
+    // Faceted foot, stem collars and a curved bowl. Narrow highlights leave
+    // the drink visible even on the ordinary opaque material path.
+    disc(a,0,0,0,2.18,2.18,.14,12,mat,14);
+    ring(a,0,.14,0,1.99,1.99,.09,.16,0,mat,18);
+    for(const [y,r,H] of [[.14,1.12,.13],[.27,.58,.17],[.44,.29,.22],[4.08,.31,.26],[4.34,.69,.23]])
+      disc(a,0,y,0,r,r,H,12,mat,6);
+    add(a,-.139,.65,-.139,.278,3.44,.278,12,mat);
+    const profile=[[4.54,.66],[5.28,1.42],[6.66,2.03],[8.05,2.19],[9.72,1.95]];
+    for(let j=0;j<profile.length-1;j++){
+      const [y,r]=profile[j],[Y,R]=profile[j+1],l=Math.hypot(Y-y,R-r),mid=(r+R)/2;
+      for(let i=0;i<12;i++){
+        const deg=i*30,t=deg*RAD,w=i%4===0?.125:.065;
+        const pane=2*mid*Math.tan(Math.PI/12);
+        add(a,Math.sin(t)*mid-pane/2,(y+Y-l)/2,Math.cos(t)*mid-.026,pane,l,.052,1,mat,[Math.atan2(R-r,Y-y)/RAD,deg,0]);
+        if(i%3)continue;
+        add(a,Math.sin(t)*mid-w/2,(y+Y-l)/2-.014,Math.cos(t)*mid-.04,w,l+.028,.08,i%4===0?12:0,mat,[Math.atan2(R-r,Y-y)/RAD,deg,0]);
+      }
+    }
+    ring(a,0,5.21,0,1.39,1.39,.076,.094,0,mat);
+    ring(a,0,9.64,0,1.95,1.95,.16,.129,12,mat,20);
   }else if(v.family==='glass'){
-    disc(a,0,.05,0,r,s,.25,12,mat,9);
-    ring(a,0,h-.18,0,r-.12,s-.12,.18,.17,12,mat);
-    ring(a,0,.3,0,r-.12,s-.12,.15,.16,12,mat);
-    for(let i=0;i<8;i++){const t=i*Math.PI/4;add(a,Math.sin(t)*(r-.16)-.065,.45,Math.cos(t)*(s-.16)-.065,.13,h-.65,.13,12,mat);}
+    disc(a,0,0,0,r-.12,s-.12,.28,0,mat,14);
+    ring(a,0,.28,0,r-.21,s-.21,.24,.21,12,mat,16);
+    ring(a,0,.54,0,r-.21,s-.21,.07,.12,0,mat,16);
+    ring(a,0,h-.18,0,r-.10,s-.10,.18,.156,12,mat,20);
+    ring(a,0,h-.39,0,r-.103,s-.103,.062,.097,0,mat,20);
+    for(let i=0;i<16;i++){
+      const t=i*Math.PI/8,w=i%4===0?.128:.064,pane=2*(r-.15)*Math.tan(Math.PI/16);
+      add(a,Math.sin(t)*(r-.15)-pane/2,.52,Math.cos(t)*(s-.15)-.023,pane,h-.69,.046,1,mat,[.9,i*22.5,0]);
+      if(i%4===0)
+      add(a,Math.sin(t)*(r-.15)-w/2,.51,Math.cos(t)*(s-.15)-.052,w,h-.66,.104,i%4===0?12:0,mat,[.9,i*22.5,0]);
+      add(a,Math.sin(t)*(r-.205)-.118,.58,Math.cos(t)*(s-.205)-.07,.236,1.31+(i%2)*.42,.14,12,mat,[0,i*22.5,0]);
+    }
   }else{
     disc(a,0,0,0,r*.9,s*.9,.5,2,mat,10);
     ring(a,0,.45,0,r-.15,s-.15,h-.6,.3,2,mat);
@@ -257,6 +280,7 @@ export function textureSpec(key,kind,colors){
   if(kind==='ware'){
     const vessel=vesselByKey.get(key);
     if(vessel){pal[0]=vessel.color;pal[1]=vessel.theme==='black_gold'?'#3a3b3c':vessel.theme==='burgundy'?'#a15a60':'#7ca89c';pal[4]=vessel.theme==='black_gold'?'#343739':vessel.theme==='burgundy'?'#99545c':'#eee9d9';}
+    if(key==='glass'||key==='wine_glass'){pal[12]='#e2f8fe';pal[0]='#86b8c6';pal[1]='#afd7e6';}
     if(key==='mug')pal[2]=vessel.color;
     pal[3]='#c8a45d';if(!vessel)pal[3]='#b6c8cb';
     if(key==='copper_hotpot'){pal[0]='#ae723e';pal[1]='#8b552e';pal[3]='#d8a256';pal[4]='#bb8248';}
@@ -295,7 +319,9 @@ function paint(spec,mer=false){
       if(food&&role===10)rough=215;if(metal)rough=key==='copper_hotpot'?95:65;
       rgb=[metal?255:0,0,Math.max(20,Math.min(235,Math.round(rough+(food?(fiber===0?-10:3):0))))];
     }else rgb=rgb.map(v=>Math.max(0,Math.min(255,Math.round(v+shade))));
-    data.set([...rgb,255],(y*size+x)*4);
+    const pane=kind==='ware'&&(key==='glass'||key==='wine_glass')&&role===1;
+    if(pane&&mer)rgb=[0,0,28];
+    data.set([...rgb,pane&&!mer?(xx===15?67:34):255],(y*size+x)*4);
   }
   return data;
 }

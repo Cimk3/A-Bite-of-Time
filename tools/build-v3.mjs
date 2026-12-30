@@ -1,4 +1,5 @@
-import {cityProps,cityKeys,cityDisplayKeys,cityGroups,wideBoards,basketIds,basketState} from '../.build/patch-120-catalog.js';
+import {release125Keys,cityProps,cityKeys,cityDisplayKeys,cityGroups,wideBoards,basketIds,basketState} from '../.build/patch-120-catalog.js';
+import {grips} from './patch-125-art.mjs';
 import {cityArt} from './patch-120-art.mjs';
 import {tradeGroups,tradeProps,tradeWorktopKeys} from '../.build/patch-110-catalog.js';
 import {tradeArt,tradeAtlas} from './patch-110-art.mjs';
@@ -181,7 +182,7 @@ for(const [definition,bounds] of collision106ById)for(const height of [1,.5])for
  loot(key,[]);collision106Blocks++;
 }
 const placeable=(key,zh,en)=>{const ware=vessels.some(v=>v.key===key)||cutlery.some(c=>c.key===key)||key===tray.key;item(key,zh,en,{'minecraft:block_placer':{block:id(key),replace_block_item:true}},ware?'items':'construction',ware?'mcpe_food:group_tableware':undefined);if(ware){const file=path.join(BP,`blocks/${key}.json`),b=JSON.parse(readFileSync(file,'utf8'));b['minecraft:block'].description.menu_category={category:'none'};write(BP,`blocks/${key}.json`,JSON.stringify(b,null,2)+'\n');}};
-function prepareModel(key,cubes,slots){const maps=Object.fromEntries(Object.entries(slots).map(([slot,key])=>[slot,textures.get(key)]));const current=placedSceneProps.find(d=>d.key===key);const view=current?{front:current.placementFront!==180,alphaBlend:districtGlassKeys.has(key)}:[...patch074Props,...patch080Props,...patch082Props,...patch085Props].some(d=>d.key===key)?{front:true}:{};icon(key,renderDetail(cubes,maps,128,128,view));artRecords.set(key,{cubes,textures:maps});}
+function prepareModel(key,cubes,slots){const maps=Object.fromEntries(Object.entries(slots).map(([slot,key])=>[slot,textures.get(key)]));const current=placedSceneProps.find(d=>d.key===key);const view=['ware_glass','ware_wine_glass'].includes(slots.ware)?{alphaBlend:true}:current?{front:current.placementFront!==180,alphaBlend:districtGlassKeys.has(key)}:[...patch074Props,...patch080Props,...patch082Props,...patch085Props].some(d=>d.key===key)?{front:true}:{};icon(key,renderDetail(cubes,maps,128,128,view));artRecords.set(key,{cubes,textures:maps});}
 for(const vessel of vessels)highTexture(`ware_${vessel.key}`,textureSpec(vessel.key,'ware'));
 for(const piece of cutlery)highTexture(`ware_${piece.key}`,textureSpec(piece.key,'ware'));
 highTexture('ware_copper_hotpot',textureSpec('copper_hotpot','ware'));
@@ -252,7 +253,7 @@ for(const d of [...tradeProps,...cityProps,...wideBoards]){
  }
  tradeCubes+=cubes.length;
  const slots={ware:city?'city120_'+d.key:tradeTextureKeys[d.theme]};
- if(!wide)icon(d.key,renderDetail(cubes,{ware:textures.get(slots.ware)},128,128,{front:true,printedCover:d.group==='publications'}));
+ if(!wide)icon(d.key,renderDetail(cubes,{ware:textures.get(slots.ware)},128,128,{front:!grips[d.key],printedCover:d.group==='publications'}));
  const colliders=split090(solids,d.size);
  const parts=split090(cubes,d.size);
  for(const [index,mesh] of parts.entries()){
@@ -269,6 +270,7 @@ for(const d of [...tradeProps,...cityProps,...wideBoards]){
   const whole=tradeWorktopKeys.has(d.key)||cityDisplayKeys.has(d.key);
   const visual=highModel(key,whole?hiddenPartMesh:mesh,slots);
   if(whole)visual['minecraft:geometry'].bone_visibility={root:false};
+  const phone=d.key.startsWith('phone_');
   const basket=basketIds.includes(id(d.key));
   const tiers=basket?Array.from({length:6},(_,i)=>{
    const layers=2+Math.floor(i/2),top=basketIds[i%2].slice(10);
@@ -280,8 +282,9 @@ for(const d of [...tradeProps,...cityProps,...wideBoards]){
     'minecraft:collision_box':{origin:[-4.8,0,-4.8],size:[9.6,3.44*layers,9.6]}
    }};
   }):[];
+  if(phone)tiers.push({condition:"q.block_state('mcpe_food:screen_up') == true",components:highModel(key+'_screen',cityArt(d.key,1,true).cubes,slots)});
   json(BP,'blocks/'+key+'.json',{format_version:'1.26.20','minecraft:block':{
-   description:{identifier:id(key),menu_category:{category:'none'},...(basket?{states:{[basketState]:[0,1,2,3,4,5,6]}}:{}),traits:{'minecraft:placement_direction':{enabled_states:['minecraft:cardinal_direction']}}},
+   description:{identifier:id(key),menu_category:{category:'none'},...(phone?{states:{'mcpe_food:screen_up':[false,true]}}:{}),...(basket?{states:{[basketState]:[0,1,2,3,4,5,6]}}:{}),traits:{'minecraft:placement_direction':{enabled_states:['minecraft:cardinal_direction']}}},
    components:{...visual,'minecraft:destruction_particles':destructionParticles(),
     'minecraft:collision_box':collision,'minecraft:selection_box':selectionBox,
     'minecraft:movable':{movement_type:'immovable'},
@@ -292,7 +295,39 @@ for(const d of [...tradeProps,...cityProps,...wideBoards]){
   localize('tile.'+id(key)+'.name',d.zh,d.en);
   loot(key,[]);tradeBlocks++;
  }
- if(!wide)item(d.key,d.zh,d.en,d.group==='publications'?{'minecraft:max_stack_size':1,'mcpe_food:manuscript':{}}:{},'items','mcpe_food:group_'+d.group);
+ if(!wide)item(d.key,d.zh,d.en,d.group==='publications'?{'minecraft:max_stack_size':1,'mcpe_food:manuscript':{}}:grips[d.key]?{'minecraft:hand_equipped':true,'minecraft:max_stack_size':1}:{},'items','mcpe_food:group_'+d.group);
+}
+
+// Bind one rigid model to the equipped item slot. No replacement player or armor stand.
+json(RP,'render_controllers/mcpe_food/held.json',{format_version:'1.8.0',render_controllers:{
+ 'controller.render.mcpe_food.held':{geometry:'Geometry.default',materials:[{'*':'Material.default'}],textures:['Texture.default']}
+}});
+for(const [key,[gx,gz]] of Object.entries(grips)){
+ const geo=detailGeometry('held_'+key,cityArt(key).cubes),model=geo['minecraft:geometry'][0],rootBone=model.bones[0];
+ geo.format_version='1.16.0';
+ rootBone.binding='q.item_slot_to_bone_name(context.item_slot)';
+ const mid=key==='baton'?.46:.66;
+ for(const cube of rootBone.cubes){
+  const [x,y,z]=cube.origin,[w,h,d]=cube.size;
+  cube.origin=[y-mid,gz-z-d,gx-x-w];cube.size=[h,d,w];
+  const old=cube.uv;
+  cube.uv={};
+  for(const [f,src] of Object.entries({east:'up',west:'down',up:'north',down:'south',north:'east',south:'west'})){
+   if(!old[src])continue;
+   const {uv,uv_size}=old[src];cube.uv[f]={uv,uv_size};
+  }
+ }
+ json(RP,'models/entity/mcpe_food/held_'+key+'.geo.json',geo);
+ const anim='animation.mcpe_food.held_'+key;
+ const pose=(rotation,position,scale)=>({loop:true,bones:{root:{rotation,position,scale}}});
+ json(RP,'animations/mcpe_food/held_'+key+'.animation.json',{format_version:'1.10.0',animations:{
+  [anim+'.view']:pose([-78,9,0],[0,22,1],.84),[anim+'.display']:pose([-78,0,0],[0,24,0],1)
+ }});
+ json(RP,'attachables/mcpe_food/'+key+'.json',{format_version:'1.10.0','minecraft:attachable':{description:{
+  identifier:id(key),materials:{default:'entity_alphatest'},textures:{default:texturePath('blocks','city120_'+key)},
+  geometry:{default:model.description.identifier},render_controllers:['controller.render.mcpe_food.held'],
+  animations:{view:anim+'.view',display:anim+'.display'},scripts:{animate:[{view:'context.is_first_person'},{display:'!context.is_first_person'}]}
+ }}});
 }
 
 for(const d of placedSceneProps){
@@ -450,13 +485,14 @@ for(const [key,zh,en] of [...districtGroups,...tradeGroups,...cityGroups]){
  localize('mcpe_food:group_'+key,zh,en);
  creativeGroups.push({group_identifier:{name:'mcpe_food:group_'+key,icon:id(items[0])},items:items.map(id)});
  if(key==='publications')write(BP,'functions/mcpe_food/publications.mcfunction',items.map(k=>'give @s '+id(k)+' 1\n').join(''));
- else giveFunction(key,items);
+ else giveFunction(key,items.filter(k=>!release125Keys.has(k)));
 }
 
 for(const d of cityProps.filter(d=>!cityGroups.some(([key])=>key===d.group))){
  creativeGroups.find(g=>g.group_identifier.name==='mcpe_food:group_'+d.group).items.push(id(d.key));
 }
-giveFunction('tasting_120',cityProps.filter(d=>d.group!=='publications').map(d=>d.key));
+giveFunction('tasting_125',[...release125Keys,'service_bell','glass','wine_glass','store_wall_shelving','store_island_shelving','bookshop_bookcase']);
+giveFunction('tasting_120',cityProps.filter(d=>d.group!=='publications'&&!release125Keys.has(d.key)).map(d=>d.key));
 json(BP,'item_catalog/crafting_item_catalog.json' ,{format_version:'1.21.60','minecraft:crafting_items_catalog':{categories:[{category_name:'items',groups:creativeGroups}]}});
 json(RP,'textures/item_texture.json',{resource_pack_name:'food_and_table',texture_name:'atlas.items',texture_data:icons});json(RP,'textures/terrain_texture.json',{resource_pack_name:'food_and_table',texture_name:'atlas.terrain',padding:8,num_mip_levels:4,texture_data:terrain});json(RP,'blocks.json',sounds);json(RP,'texts/languages.json',['en_US','zh_CN']);for(const[locale,lines]of Object.entries(langs))write(RP,`texts/${locale}.lang`,lines.join('\n')+'\n');
 for(const [group] of patch095Groups)giveFunction(group,[...patch095Items,gymAd].filter(d=>d.group===group).map(d=>d.key));
@@ -587,6 +623,8 @@ const {optimizeRelease}=await import('./optimize-release.mjs');optimizeRelease()
 
 write(root,'docs/CATALOG.md',readFileSync(path.join(root,'docs/CATALOG.md'),'utf8')+'\n## 1.1.0 消防救援、洗衣店与维修店\n\n'+tradeProps.map(d=>'- '+d.zh+' / '+id(d.key)+' / '+d.size.join('×')).join('\n')+'\n');
 
-write(root,'docs/CATALOG.md',readFileSync(path.join(root,'docs/CATALOG.md'),'utf8')+'\n## 1.2.0\n\n'+cityProps.filter(d=>d.group!=='publications').map(d=>'- '+d.zh+' / '+id(d.key)+' / '+d.size.join(' x ')+' / '+d.mount).join('\n')+'\n');
+write(root,'docs/CATALOG.md',readFileSync(path.join(root,'docs/CATALOG.md'),'utf8')+'\n## 1.2.0\n\n'+cityProps.filter(d=>d.group!=='publications'&&!release125Keys.has(d.key)).map(d=>'- '+d.zh+' / '+id(d.key)+' / '+d.size.join(' x ')+' / '+d.mount).join('\n')+'\n');
 
 write(root,'docs/CATALOG.md',readFileSync(path.join(root,'docs/CATALOG.md'),'utf8')+'\n## 1.2.2 出版与公文\n\n'+cityProps.filter(d=>d.group==='publications').map(d=>'- '+d.zh+' / '+id(d.key)).join('\n')+'\n');
+
+write(root,'docs/CATALOG.md',readFileSync(path.join(root,'docs/CATALOG.md'),'utf8')+'\n## 1.2.5\n\n'+cityProps.filter(d=>release125Keys.has(d.key)).map(d=>'- '+d.zh+' / '+id(d.key)).join('\n')+'\n');

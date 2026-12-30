@@ -526,3 +526,57 @@ test('publication links and continuous text preserve Unicode and paragraphs',()=
  assert.deepEqual(links('见 https://a.example/x?q=1。https://a.example/x?q=1，http://b.example/。'),['https://a.example/x?q=1','http://b.example/']);
  assert.deepEqual(pages('甲😀\n乙',2),['甲😀','\n乙']);
 });
+
+test('writing desk accepts real Enter, blank lines and long pasted text for all publications',async()=>{
+ for(const key of ['editable_book','legislation','newspaper']){
+  const {player:p}=setup();p.mode='Creative';
+  p.container.setItem(0,new ItemStack('mcpe_food:'+key));
+  const text='第一段\r\n\r\n第二段\n'+'正文内容'.repeat(45)+'\n末尾';
+  await manuscript(p,1,[text],3);
+  const ref=edition(p.container.getItem(0));
+  const stored=()=>JSON.parse(state.properties.get('mcpe_food:press:'+ref)).text;
+  assert.equal(stored(),text.replaceAll('\r\n','\n'));
+  assert.ok(state.forms.some(f=>f.title==='编辑正文'&&f.submit==='保存草稿'));
+  await manuscript(p,1);
+  assert.equal(stored(),text.replaceAll('\r\n','\n'));
+ }
+});
+
+test('1.2.5 shelving checks width, height, support loss and persistence',async()=>{
+ for(const [bottom,top,h,w] of [['store_island_shelving','kitchen_rack',1,2],['store_wall_shelving','wash_rack',2,2],['wash_rack','store_island_shelving',2,2],['kitchen_rack','snack_rack',2,2],['bookshop_bookcase','bookshop_bookcase',2,1]]){
+  const {dimension:d,player:p,base}=setup();p.mode='Creative';p.location={x:.5,y:1,z:-2};
+  for(let x=-3;x<=0;x++)d.put('minecraft:stone',{x,y:0,z:0});
+  const low=await place(p,base,bottom),end=d.getBlock({x:1-w,y:h,z:0});
+  p.container.setItem(0,new ItemStack('mcpe_food:'+(w===1?'market_rack':'bookshop_bookcase')));
+  interact(p,end);await tick();assert.equal(saved().length,1,bottom);
+  p.container.setItem(0,new ItemStack('mcpe_food:'+top));
+  interact(p,end,true,'West');await tick();assert.ok(saved().some(r=>r.support.x===-w),bottom);
+  interact(p,end);await tick();assert.equal(saved().find(r=>r.rackParent===low.uid)?.support.y,h,bottom);
+  loadDecorRecords();await tick();reconcileDecor();assert.equal(saved().length,3,bottom);
+  removeDecor(low,false);reconcileDecor();reconcileDecor();assert.equal(saved().length,1,bottom);removeDecor(saved()[0],false);
+ }
+});
+test('1.2.5 all four phones retain the selected face on reload',async()=>{
+ for(const d of cityProps.filter(d=>d.key.startsWith('phone_')))for(const up of [false,true]){
+  const {dimension,player,base}=setup();player.mode='Creative';player.isSneaking=up;
+  await place(player,base,d.key);loadDecorRecords();await tick();reconcileDecor();
+  assert.equal(dimension.getBlock({x:0,y:1,z:0}).permutation.getState('mcpe_food:screen_up'),up);removeDecor(saved()[0],false);
+ }
+});
+
+test('1.2.5 all 36 paired shelf styles support the full upper footprint in all four directions',async()=>{
+ const {nativeRight}=await import('../.build/patch-090-grid.js');
+ const racks=['store_island_shelving','store_wall_shelving','market_rack','snack_rack','wash_rack','kitchen_rack'];
+ for(const dir of ['north','south','east','west'])for(const bottom of racks)for(const top of racks){
+  const {dimension:d,player:p,base}=setup();p.mode='Creative';
+  const v=nativeRight(dir);p.location={x:.5-2*v.z,y:1,z:.5+2*v.x};
+  d.put('minecraft:stone',{x:v.x,y:0,z:v.z});
+  const lower=await place(p,base,bottom);
+  assert.equal(lower?.direction,dir);
+  p.container.setItem(0,new ItemStack('mcpe_food:'+top));
+  const y=bottom==='store_island_shelving'?1:2;
+  interact(p,d.getBlock({x:v.x,y,z:v.z}));await tick();
+  assert.equal(saved().find(r=>r.rackParent===lower.uid)?.definition,'mcpe_food:'+top,dir+bottom+top);
+  for(const r of saved().reverse())removeDecor(r,false);
+ }
+});

@@ -23,6 +23,20 @@ for(const key of [...refined106Keys].filter(k=>!k.endsWith('_wall')).concat(['si
  assert.deepEqual(current,original,file);
  priorCommands[file]??=previous;
 }
+// Reconstruct the historical digest only after comparing all non-visual data.
+for(const file of readdirSync(bp+'/blocks').filter(f=>/^(service_bell|glass|wine_glass|.+_on_(wine_)?glass|milk_tea_serving|strawberry_shake_serving|tomato_juice_serving|baijiu_serving|premium_baijiu_serving|premium_red_wine_serving|cola_serving)\.json$/.test(f))){
+ const key='blocks/'+file,previous=execFileSync('git',['show','v1.2.2:'+bp+'/'+key]);
+ const original=JSON.parse(previous),current=read(bp+'/'+key);
+ for(const block of [original,current]){
+  const components=block['minecraft:block'].components;
+  delete components['minecraft:selection_box'];
+  for(const mat of Object.values(components['minecraft:material_instances'])){
+   if(['mcpe_food_ware_glass','mcpe_food_ware_wine_glass'].includes(mat.texture))mat.render_method='opaque';
+  }
+ }
+ assert.deepEqual(current,original,file);
+ priorCommands[key]??=previous;
+}
 const repaired=[
   'icu_bed','icu_large_patient_monitor','icu_six_channel_syringe_pump',
   'auramed_ecmo','auramed_ventilator','auramed_crrt',
@@ -37,7 +51,7 @@ test('0.8.6 preserves 0.8.5 definitions, UUIDs and surface display order',()=>{
       .filter(entry=>entry.isFile())
       .map(entry=>`${entry.parentPath}/${entry.name}`.split(String.fromCharCode(92)).join('/').slice(bp.length+1))
   ).filter(path=>!addedDefinitions.some(d=>path==='items/'+d.key+'.json'||path==='blocks/'+d.key+'.json'||path==='loot_tables/blocks/'+d.key+'.json')&&!['functions/mcpe_food/park.mcfunction','functions/mcpe_food/cafe.mcfunction','functions/mcpe_food/finance.mcfunction','functions/mcpe_food/police_station.mcfunction','functions/mcpe_food/cinema.mcfunction','functions/mcpe_food/music_studio.mcfunction','functions/mcpe_food/gym.mcfunction','functions/mcpe_food/post_office.mcfunction','functions/mcpe_food/bus_stop.mcfunction'].includes(path))
-   .filter(path=>!path.startsWith('functions/mcpe_food/district_')&&!/^functions\/mcpe_food\/(fire_rescue|laundry_shop|repair_shop|supermarket|education|civil_aviation|publications|tasting_120)\.mcfunction$/.test(path)&&path!=='functions/mcpe_food/build_info.mcfunction'&&!Object.hasOwn(baseline.repairedBlockDefinitions,path)).sort();
+   .filter(path=>!path.startsWith('functions/mcpe_food/district_')&&!/^functions\/mcpe_food\/(fire_rescue|laundry_shop|repair_shop|supermarket|education|civil_aviation|publications|tasting_120|tasting_125)\.mcfunction$/.test(path)&&path!=='functions/mcpe_food/build_info.mcfunction'&&!Object.hasOwn(baseline.repairedBlockDefinitions,path)).sort();
   assert.equal(files.length,baseline.behaviorDefinitionCount);
   assert.equal(hash(files.map(path=>`${path}:${hash(Object.hasOwn(priorCommands,path)?priorCommands[path]:readFileSync(`${bp}/${path}`))}\n`).join('')),baseline.behaviorDefinitionDigest);
   for(const [path,expected] of Object.entries(baseline.repairedBlockDefinitions)){

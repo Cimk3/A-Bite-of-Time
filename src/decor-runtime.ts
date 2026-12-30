@@ -700,9 +700,12 @@ async function solid090Interact(p:Player,r:DecorRecord):Promise<void> {
 function supportsNative(r:DecorRecord,b:Block):boolean {
  if(!r.rackParent)return surfaceHeight(b)===1;
  const parent=records.get(r.rackParent);
+ const shape=parent&&nativeSpec(parent)?.size;
+ if(!shape||shape[0]!==nativeSpec(r)?.size[0])return false;
+ const [width,,height]=shape;
  return !!parent&&rackIds.has(parent.definition)&&parent.dimension===r.dimension&&parent.direction===r.direction&&
-  same(r.support,add(parent.support,{x:0,y:2,z:0}))&&
-  (b.typeId===parent.definition+'_part_2'||b.typeId===parent.definition+'_part_3')&&
+  same(r.support,add(parent.support,{x:0,y:height,z:0}))&&
+  Array.from({length:width},(_,i)=>parent.definition+'_part_'+(width*(height-1)+i)).includes(b.typeId)&&
   !!occupancy.get(cellKey(r.dimension,b.location))?.has(parent.uid);
 }
 function extendRack(p:Player,r:DecorRecord,item:string,face:string):void {
@@ -710,7 +713,9 @@ function extendRack(p:Player,r:DecorRecord,item:string,face:string):void {
  const right=nativeRight(r.direction as GridDirection);
  const n=normals[face],side=n?n.x*right.x+n.z*right.z:0;
  if(!side&&face!=='up')return;
- const base=safeBlock(r,side?add(r.support,right,2*side):add(r.support,{x:0,y:2,z:0}));
+ const size=nativeSpec(r)?.size;
+ if(!size||size[0]!==patch090ById.get(item)?.size[0])return;
+ const base=safeBlock(r,side?add(r.support,right,size[0]*side):add(r.support,{x:0,y:size[2],z:0}));
  if(!base)return;
  const parent=side&&r.rackParent?[...(occupancy.get(cellKey(r.dimension,base.location))??[])].map(uid=>records.get(uid)).find(q=>q&&rackIds.has(q.definition)):undefined;
  if(parent&&!assertCurrent(p,parent))return;
@@ -752,7 +757,7 @@ function createSolid090(p:Player,support:Block,definition:string,wallFace?:strin
   // Unknown part IDs/states must never leave a half-written structure behind.
   const permutations=positions.map((_,i)=>{
     const part=patch090PartId(spec,i);
-    try{return BlockPermutation.resolve(part,{'minecraft:cardinal_direction':r.direction});}
+    try{return BlockPermutation.resolve(part,{'minecraft:cardinal_direction':r.direction,...(spec.key.startsWith('phone_')?{'mcpe_food:screen_up':p.isSneaking}:{})});}
     catch(error){throw new Error(`部件未注册 / Unregistered part: ${part}; ${String(error)}`);}
   });
   try{

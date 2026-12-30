@@ -155,8 +155,9 @@ export function districtCubes(key,{legacyCooler=false}={}){
   break;
  case 'bookshop_bookcase':
  case 'store_wall_shelving':{
-  const books=key==='bookshop_bookcase',w=books?14:30;
-  framed(w,30,11,books?5:3);
+  const books=key==='bookshop_bookcase',w=books?16:32;
+  framed(w,32,11,books?5:3);
+  put(-w/2,30.44,-5.5,w,.56,1.15,books?4:2);
   for(const y of [1,7.7,14.4,21.1]){
    put(-w/2+1,y,-5.35,w-2,.55,9.8,books?4:2);
    stocks(-w/2+1.5,y+.55,-4.7,books?5:9,(w-3)/(books?5:9),books);
@@ -187,7 +188,9 @@ export function districtCubes(key,{legacyCooler=false}={}){
   for(let i=0;i<5;i++)put(2.5-i*.82,7+i*.87,1.45,1.3,.87,1.35,8);
   put(-3.6,10.85,-1.2,3.9,2.2,4.5,8);put(-3.4,10.61,-1,3.5,.24,4.1,12);break;
  case 'store_island_shelving':
-  put(-14.3,0,-6.9,28.6,1.25,13.8,1);put(-14,1.25,-.5,28,13.8,1,3);
+  put(-16,15.05,-7,32,.95,14,2);
+  for(const x of [-16,15])put(x,0,-6.9,1,15.05,13.8,1);
+  put(-15,0,-6.9,30,1.25,13.8,1);put(-14,1.25,-.5,28,13.8,1,3);
   for(const y of [1.25,5.7,10.2])for(const z of [-6.3,.5]){
    put(-13.8,y,z,27.6,.47,5.8,2);
    stocks(-12.9,y+.47,z+1.4,9,2.95);

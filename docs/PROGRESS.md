@@ -1,3 +1,21 @@
+# 1.2.5 手机、货架与装备展示
+
+新增 11 件创造物品。服务铃和两款杯具重做。六款货架可混叠，书架单独接放。上版 1.2.2 基线保存在 tests/fixtures/v1.2.2.json。[使用说明](RELEASE_v1.2.5.md)
+
+# 大稿纸 1.2
+
+大稿纸 1.2 沿用 1.1 的两个独立 UUID，适配方寸街区 1.2.2。node tools/package-writing-desk.mjs 生成两个 1.2.0 资源包，python tools/verify-writing-desk.py 核验。
+
+# 大稿纸 1.1 试用包
+
+运行 node tools/package-writing-desk.mjs 生成独立的 WritingDesk-1.1.0-PBR 和 Lite 试用包。停用 1.0.x 后按版本选一个，在资源包顶部启用。
+
+# 1.2.2 可选编辑器试用包
+
+标准版选用 FangcunDistrict-WritingDesk-1.2.2-PBR.mcpack，Lite 沿用原文件。两个包共用编辑器 UUID，按使用版本选一个。
+
+为 1.2.2 标准版和 Lite 提供可选的全屏编辑资源包。运行 node tools/package-writing-desk.mjs 生成 dist/FangcunDistrict-WritingDesk-1.2.2.mcpack，在对应世界将其置于资源包顶部。沿用原版号与行为包，不改变存档。
+
 # 1.2.2 出版与公文
 
 已接入三件出版物、连续正文与分段编辑、链接复制界面、署名出版和法案修订。用 1.2.1 基线约束旧内容。操作见[发行说明](RELEASE_v1.2.2.md)。
