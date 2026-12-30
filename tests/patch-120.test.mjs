@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {cityProps,cityDisplays,wideBoards} from '../.build/patch-120-catalog.js';
+import {release125Keys,cityProps,cityDisplays,wideBoards} from '../.build/patch-120-catalog.js';
 import {cityArt,screenRegion} from '../tools/patch-120-art.mjs';
 import {decodeRGBA} from '../tools/png-inspect.mjs';
 import {split090} from '../tools/patch-090-art.mjs';
@@ -14,18 +14,18 @@ test('1.2.0 preserves existing identifiers, recipes and legacy commands',()=>{
  for(const kind of ['items','blocks']){
   const current=new Set(readdirSync(bp+kind).map(f=>'mcpe_food:'+f.slice(0,-5)));
   for(const id of old[kind])assert.ok(current.delete(id),id);
-  assert.equal(current.size,kind==='items'?22:[...cityProps,...wideBoards].reduce((n,d)=>n+d.size[0]*d.height,0));
+  assert.equal(current.size,kind==='items'?33:[...cityProps,...wideBoards].reduce((n,d)=>n+d.size[0]*d.height,0));
  }
  for(const [file,sha] of Object.entries(old.crafting))
   assert.equal(createHash('sha256').update(readFileSync(bp+'recipes/'+file)).digest('hex'),sha);
  assert.equal(readdirSync(bp+'recipes').length,Object.keys(old.crafting).length);
  for(const [file,body] of Object.entries(old.functions))if(file!=='build_info.mcfunction')
   assert.equal(readFileSync(bp+'functions/mcpe_food/'+file,'utf8'),body,file);
- assert.equal(readFileSync(bp+'functions/mcpe_food/tasting_120.mcfunction','utf8'),cityProps.filter(d=>d.group!=='publications').map(d=>'give @s mcpe_food:'+d.key+' 4\n').join(''));
+ assert.equal(readFileSync(bp+'functions/mcpe_food/tasting_120.mcfunction','utf8'),cityProps.filter(d=>d.group!=='publications'&&!release125Keys.has(d.key)).map(d=>'give @s mcpe_food:'+d.key+' 4\n').join(''));
 });
 
 test('1.2.0 authored bounds, physical proxies and screen-only MER',()=>{
- assert.equal(cityDisplays.length,15);
+ assert.equal(cityDisplays.length,17);
  for(const d of [...cityProps,...wideBoards]){
   const {cubes,solids}=cityArt(d.key);
   assert.ok(cubes.length>0&&cubes.length<=256,d.key);
@@ -54,7 +54,7 @@ test('1.2.1 keeps the released item set, block IDs and original manifest IDs',()
  for(const kind of ['items','blocks']){
   const current=new Set(readdirSync(bp+kind).map(f=>'mcpe_food:'+f.slice(0,-5)));
   for(const id of old[kind])assert.ok(current.delete(id),id);
-  assert.equal(current.size,kind==='items'?3:23);
+  assert.equal(current.size,kind==='items'?14:40);
  }
  for(const dir of [bp,rp]){
   const manifest=read(dir+'manifest.json');
@@ -85,7 +85,7 @@ test('1.2.2 only adds the three single-copy publications',()=>{
  for(const kind of ['items','blocks']){
   const current=new Set(readdirSync(bp+kind).map(f=>'mcpe_food:'+f.slice(0,-5)));
   for(const id of old[kind])assert.ok(current.delete(id),id);
-  assert.equal(current.size,3);
+  assert.equal(current.size,kind==='items'?14:20);
  }
  for(const key of ['editable_book','legislation','newspaper']){
   const d=read(bp+'items/'+key+'.json')['minecraft:item'];
@@ -93,5 +93,29 @@ test('1.2.2 only adds the three single-copy publications',()=>{
   assert.equal(d.components['minecraft:max_stack_size'],1);
   assert.deepEqual(d.components['mcpe_food:manuscript'],{});
   assert.ok(readFileSync(bp+'functions/mcpe_food/publications.mcfunction','utf8').includes('give @s mcpe_food:'+key+' 1'));
+ }
+});
+
+test('1.2.5 keeps IDs and binds static handheld models without changing the armor stand',()=>{
+ const old=read('tests/fixtures/v1.2.2.json');
+ const current=new Set(readdirSync(bp+'items').map(f=>'mcpe_food:'+f.slice(0,-5)));
+ for(const id of old.items)assert.ok(current.delete(id));
+ assert.deepEqual(current,new Set([...release125Keys].map(k=>'mcpe_food:'+k)));
+ for(const key of ['ar15','hk416','mp5','xm1014','baton']){
+  const att=read(rp+'attachables/mcpe_food/'+key+'.json')['minecraft:attachable'].description;
+  assert.equal(att.identifier,'mcpe_food:'+key);
+  const geo=read(rp+'models/entity/mcpe_food/held_'+key+'.geo.json')['minecraft:geometry'][0];
+  assert.equal(att.geometry.default,geo.description.identifier);
+  assert.equal(geo.bones[0].binding,'q.item_slot_to_bone_name(context.item_slot)');
+  assert.ok(geo.bones[0].cubes.length<=256&&geo.bones[0].cubes.length>=40);
+  assert.ok(readFileSync(rp+att.textures.default+'.png').length>0);
+  assert.ok(read(rp+'render_controllers/mcpe_food/held.json').render_controllers[att.render_controllers[0]]);
+  const poses=read(rp+'animations/mcpe_food/held_'+key+'.animation.json').animations;
+  for(const id of Object.values(att.animations))assert.ok(poses[id].bones.root);
+ }
+ for(const key of ['glass','wine_glass']){
+  const map=decodeRGBA(readFileSync(rp+'textures/blocks/mcpe_food/ware_'+key+'.png'));
+  assert.ok(map.pixels.some((a,i)=>i%4===3&&a>0&&a<128));
+  assert.equal(read(bp+'blocks/'+key+'.json')['minecraft:block'].components['minecraft:material_instances'].ware.render_method,'blend');
  }
 });

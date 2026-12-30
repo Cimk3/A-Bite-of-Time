@@ -1,3 +1,4 @@
+import {smallProp,grips,stock} from './patch-125-art.mjs';
 import {canvas,rect,png,text} from './art.mjs';
 
 // Shared material coordinates, individual printed panels. Screen space never overlaps paint.
@@ -6,6 +7,7 @@ const colors=('202933 3a4a57 758692 b1c3c9 dbe3de f8f5e9 137771 46b3a6 '+
  'b33637 e55236 f58d32 f8cb40 456530 71a844 b0ce56 e8d7aa '+
  '713450 bb6180 fff4d5 d9a55e 243e36 476b64 95b1a2 101923').split(' ').map(h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)));
 const panels={
+ phone_x_gray:[42,86],phone_x_silver:[42,86],phone_18_blue:[42,86],phone_18_orange:[42,86],
  flight_board:[120,60],smart_board:[120,42],chalk_board:[120,42],
  self_checkout:[80,64],market_scale:[72,20],media_lectern:[80,48],
  library_kiosk:[80,64],checkin_kiosk:[80,64],public_totem:[52,92],
@@ -43,6 +45,15 @@ function paint(key){
   const d=Math.hypot(x-25,y-102),a=Math.atan2(y-102,x-25);
   const fan=d>22?4:d<4?2:d%3<1||Math.abs(Math.sin(a*6))*d<.65?3:Math.sin(a*5-d*.18)>0?1:31;
   r(x,y,1,1,x<50?fan:((x+y*.35)%22<4?4:(x+y*.35)%22<6?5:10));
+ }
+ if(key==='wash_rack'){
+  for(let i=0;i<8;i++){
+   const x=i*16;
+   r(x,34,16,30,[6,9,25,18,8,16,21,7][i]);r(x+1,38,14,17,5);
+   r(x+3,40,10,3,i%2?7:9);r(x+3,50,9,1,2);r(x+3,52,6,1,2);
+   for(let n=0;n<4;n++)r(x+4+n,47-n,7-n,2,21);
+   r(x+2,59,12,1,26);
+  }
  }
  if(['editable_book','legislation','newspaper'].includes(key)){
   const book=key==='editable_book',law=key==='legislation';
@@ -83,7 +94,17 @@ function paint(key){
  if(panels[key]){
   const [w,h]=panels[key];r(2,34,w,h,31);
   if(screenRegion(key))rect(m,2,34,w,h,[0,13,78,255]);
-  if(key==='flight_board'){
+  if(key.startsWith('phone_')){
+   const accent=key.endsWith('orange')?18:key.endsWith('silver')?7:9;
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    let d=Math.hypot(x-32,y-49);
+    r(2+x,34+y,1,1,d<17?8:d<22?accent:d<24?10:d<29?7:d<32?6:0);
+   }
+   const pro=key.includes('18');
+   r(pro?17:12,pro?36:34,pro?12:22,4,31);t('09:41',8,46,5);
+   for(let i=0;i<4;i++){r(7+i*9,105,6,6,[21,9,16,7][i]);r(9+i*9,107,2,2,5)}
+   r(15,117,16,1,5);r(36,36,5,2,5);
+  }else if(key==='flight_board'){
    r(2,34,w,11,8);t('DEPARTURES',5,36,19);t('GATE',94,36);
    ['0815 PEK  FC218 A1','0830 SHA  FC602 B5','0905 HKG  FC915 A3','0940 CAN  FC361 C2','1015 CTU  FC786 B8'].forEach((s,i)=>{
     const y=46+i*9;r(2,y,w,9,i%2?0:31);t(s,5,y+1,i===0?19:5);r(115,y+2,4,5,i<2?7:18);
@@ -117,7 +138,7 @@ function paint(key){
 
 const uv=(x,y,w,h)=>({uv:[x,y],uv_size:[w,h],material_instance:'ware'});
 const vent=uv(87,112,38,15),serial=uv(86,98,40,12);
-export function cityArt(key,layers=1){
+export function cityArt(key,layers=1,screenUp=false){
  const wide=key.endsWith('_wide');key=key.replace(/_wide$/,'');
  const cubes=[],solids=[];
  function b(x,y,z,w,h,d,i,patch={}){
@@ -141,7 +162,18 @@ export function cityArt(key,layers=1){
    b(x-a,y,z-r+2*r*j/n,2*a,h,2*r/n,i);
   }
  }
- if(['editable_book','legislation','newspaper'].includes(key)){
+ if(key.startsWith('phone_')||grips[key]){
+  smallProp(key,b,hit,uv,disk);
+  if(key.startsWith('phone_')){
+   for(const c of cubes){
+    if(screenUp){
+     c.origin[0]=-c.origin[0]-c.size[0];c.origin[1]=.541-c.origin[1]-c.size[1];
+     [c.uv.up,c.uv.down]=[c.uv.down,c.uv.up];
+     [c.uv.east,c.uv.west]=[c.uv.west,c.uv.east];
+    }else c.origin[1]+=.035;
+   }
+  }
+ }else if(['editable_book','legislation','newspaper'].includes(key)){
   const face={up:uv(1,34,70,90)},edge=uv(77,36,48,85);
   if(key==='editable_book'){
    hit(-3.4,0,-4.45,6.8,1.42,8.9);
@@ -169,7 +201,7 @@ export function cityArt(key,layers=1){
    for(let j=0;j<4;j++)b(-3.94+j*.15,.5+j*.045,4.9,.15,.045,.69,5);
   }
  }else if(key.endsWith('_rack')){
-  const snack=key==='snack_rack',trim=snack?16:6;
+  const snack=key==='snack_rack',trim=snack?16:key==='wash_rack'?9:key==='kitchen_rack'?13:6;
   hit(-15.75,0,-5.8,31.5,16,12);hit(-15.75,16,-4.55,31.5,16,10.9);
   // Flush end caps and load rails allow both horizontal runs and upper bays.
   for(const x of [-16,15.55]){
@@ -195,12 +227,13 @@ export function cityArt(key,layers=1){
    const y=2.4+j*6.36,z=-6+j*.55;
    b(-15.55,y,z,31.1,.54,5-z,4);
    b(-15.55,y+.54,z,31.1,.15,.34,3);
-   for(const x of [-9.85,-1.56,6.71])b(x,y+.54,z+.28,.12,.62,4.65-z,3);
+   if(snack||key==='market_rack')for(const x of [-9.85,-1.56,6.71])b(x,y+.54,z+.28,.12,.62,4.65-z,3);
    b(-15,y-.38,z-.23,30,.83,.28,trim);
    for(const x of [-14.7,13.9])b(x,y-.83,z+.2,.8,.85,4.8-z,2);
    for(let k=0;k<7;k++){
     const x=-14.3+4.14*k,i=(j*3+Math.floor(k/2))%8;
     b(x+.1,y-.27,z-.31,2,.62,.09,5,{north:uv(i*16,66,16,9)});
+    if(key==='wash_rack'||key==='kitchen_rack')stock(key,b,uv,x,y+.54,z+.48,k,j);
     if(!snack)continue;
     const col=[16,6,18,8,24,20,9,11][i],h=4.1+(i%3)*.39;
     for(let row=0;row<2;row++){

@@ -20,7 +20,13 @@ export function serviceCubes(key){
  }else if(key==='table_number_sign'||key.startsWith('table_number_sign_')||key==='menu_stand'||key==='reserved_sign'){
   const menu=key==='menu_stand',w=menu?8:9,h=menu?10:5;put(-w/2-.5,0,-2,w+1,.45,4,menu?5:0);put(-w/2,.45,-.3,w,h,.6,menu?5:2);panel(-w/2+.25,.7,-.38,w-.5,h-.5,.76);
  }else if(key==='service_bell'){
-  for(const [y,r,h] of [[0,3.8,.4],[.4,3.1,.4],[.8,2.8,.8],[1.6,2.3,.7],[2.3,1.5,.4],[2.7,.6,.3]]){const start=a.length;disc(a,0,y,0,r,r,h,y===0?0:2,'ware',16);for(const c of a.slice(start))c.uv=Object.fromEntries(['north','south','east','west','up','down'].map(f=>[f,uv(96,(y===0?0:2)*12,30,10)]));}
+  let y=0;
+  for(const [radius,height,role] of [[3.26,.17,0],[3.48,.23,1],[3.43,.12,2],[3.21,.28,0],[2.88,.14,1],[2.97,.18,2],[2.84,.41,2],[2.71,.36,2],[2.46,.32,2],[2.11,.28,2],[1.67,.2,2],[1.11,.13,2],[.58,.14,0],[.24,.51,2],[.87,.18,2],[.71,.11,3]]){
+   const start=a.length;
+   disc(a,0,y,0,radius,radius,height,role,'ware',radius>1?13:7);
+   for(const c of a.slice(start))c.uv=Object.fromEntries(['north','south','east','west','up','down'].map(f=>[f,uv(96,role*12,30,10)]));
+   y+=height;
+  }
  }else if(key==='tissue_box'){
   put(-4.5,0,-3,9,3,6,3);put(-4.6,3,-3.1,9.2,.3,6.2,5);put(-2,3.31,-.45,4,.03,.9,0);put(-1.7,3.35,-.2,3.4,1.4,.12,3);put(-1.4,4.75,-.17,2.8,.65,.12,3);
  }
@@ -30,6 +36,10 @@ export function serviceTexture(key,number=8){
  const color=canvas(128,128,[27,30,34,255]),mer=canvas(128,128,[0,0,180,255]);
  const colors=[[27,30,34],[65,69,73],[185,148,67],[238,232,215],[68,170,137],[79,50,32]];
  colors.forEach((c,i)=>{rect(color,96,i*12,32,12,[...c,255]);rect(mer,96,i*12,32,12,[i===2?225:0,i===4&&['payment_scanner','receipt_printer'].includes(key)?14:0,i===2?70:170,255]);});
+ if(key==='service_bell')for(let x=96;x<128;x++)for(let y=24;y<36;y++){
+  const n=Math.round(25*Math.cos(x*.46)+12*Math.sin(y*.78));
+  rect(color,x,y,1,1,[202+n,156+n,69+n,255]);rect(mer,x,y,1,1,[226,0,53+Math.abs(n),255]);
+ }
  for(let y=60;y<72;y++)for(let x=96;x<128;x++)if((x+y)%7===0)rect(color,x,y,1,1,[99,66,44,255]);
  const chinese=(word,x,y,c)=>labels[word].forEach((row,dy)=>[...row].forEach((v,dx)=>{if(v==='1')rect(color,x+dx,y+dy,1,1,c);}));
  const ink=[39,43,49,255],gold=[197,159,77,255],paper=[242,236,218,255];rect(color,0,0,96,56,paper);

@@ -1,5 +1,5 @@
 {
-  "version": "1.2.2",
+  "version": "1.2.5",
   "units": "bytes",
   "baseline": {
     "version": "0.5.4",
@@ -19,13 +19,13 @@
     "merAliases": 196
   },
   "current": {
-    "beforeBytes": 325336782,
-    "bpBytes": 22966841,
-    "rpBytes": 105836276,
-    "addonBytes": 38244466,
-    "pngChecked": 2844,
-    "pngSavedBytes": 5583827,
-    "jsonSavedBytes": 189616416,
+    "beforeBytes": 334577007,
+    "bpBytes": 23004058,
+    "rpBytes": 108507703,
+    "addonBytes": 38488713,
+    "pngChecked": 2881,
+    "pngSavedBytes": 5620894,
+    "jsonSavedBytes": 196110819,
     "numberGeometryRemoved": 196,
     "merAliases": 196
   },

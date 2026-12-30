@@ -31,7 +31,7 @@ test('0.7.1 appends only four public items/blocks and keeps every prior ID, UUID
  for(const[folder,entries]of [['recipes',old.crafting],['loot_tables/blocks',old.loot]])for(const[f,h]of Object.entries(entries))assert.equal(sha(readFileSync(`${bp}/${folder}/${f}`)),h);
  for(const[f,states]of Object.entries(old.cropStates))assert.deepEqual(read(`${bp}/blocks/${f}`)['minecraft:block'].description.states,states);
  const lines=name=>readFileSync(`${bp}/functions/mcpe_food/${name}.mcfunction`,'utf8').trim().split('\n');assert.equal(lines('tasting_new').length,districtProps.length);assert.deepEqual(lines('electronics').slice(0,41),old.functions['electronics.mcfunction'].trim().split('\n'));assert.equal(lines('electronics').length,53);assert.equal(lines('ai_work_devices').length,7);
- const groups=read(`${bp}/item_catalog/crafting_item_catalog.json`)['minecraft:crafting_items_catalog'].categories[0].groups;assert.equal(groups.find(g=>g.group_identifier.name==='mcpe_food:group_electronics').items.length,45);assert.equal(groups.find(g=>g.group_identifier.name==='mcpe_food:group_ai_work_devices').items.length,7);
+ const groups=read(`${bp}/item_catalog/crafting_item_catalog.json`)['minecraft:crafting_items_catalog'].categories[0].groups;assert.equal(groups.find(g=>g.group_identifier.name==='mcpe_food:group_electronics').items.length,49);assert.equal(groups.find(g=>g.group_identifier.name==='mcpe_food:group_ai_work_devices').items.length,7);
 });
 test('unrelated final geometry remains identical to the 0.7.0 release',()=>{
  const changed=new Set(['pen_display_set','infusion_pump_stand','wall_air_conditioner',...wallVariants.map(d=>d.key),...digitalScreens.map(d=>d.key)]);

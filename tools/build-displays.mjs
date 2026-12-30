@@ -111,11 +111,21 @@ export function buildDisplays({root,BP,RP,json,write,icon,item,localize,modelRec
     const prefix='geometry.mcpe_food.surface.';
     const transKeys=new Set(['cinema_popcorn_machine',...glass096Keys,...districtGlassKeys]);
     const translucent=type==='surface_display'?list.flatMap((d,i)=>transKeys.has(d.geometry.slice(prefix.length))?[i]:[]):[];
+    const cups=type==='surface_display'?list.flatMap((d,i)=>/\/ware_(wine_)?glass$/.test(d.ware)?[i]:[]):[];
+    const drawWare=cups.map(i=>"q.property('mcpe_food:index') != "+i).join(' && ');
     const drawFood=translucent.map(i=>`q.property('mcpe_food:index') != ${i}`).join(' && ');
     for(const slot of ware?['food','ware']:['food']){
       const name=`controller.render.mcpe_food.${type}_${slot}`;
-      renderNames.push(translucent.length&&slot==='food'?{[name]:drawFood}:name);
+      renderNames.push(translucent.length&&slot==='food'?{[name]:drawFood}:cups.length&&slot==='ware'?{[name]:drawWare}:name);
       json(RP,`render_controllers/mcpe_food/${type}_${slot}.json`,{format_version:'1.8.0',render_controllers:{[name]:{arrays,geometry:"Array.geometry[q.property('mcpe_food:index')]",materials:[{'*':'Material.default'}],textures:[`Array.${slot}[q.property('mcpe_food:index')]`],...(ware?{part_visibility:[{food:slot==='food'},{ware:slot==='ware'}]}:{})}}});
+    }
+    if(cups.length){
+      const name='controller.render.mcpe_food.cup_walls';
+      renderNames.push({[name]:'!('+drawWare+')'});
+      json(RP,'render_controllers/mcpe_food/cup_walls.json',{format_version:'1.8.0',render_controllers:{[name]:{
+        arrays,geometry:"Array.geometry[q.property('mcpe_food:index')]",materials:[{'*':'Material.glass'}],
+        textures:["Array.ware[q.property('mcpe_food:index')]"],part_visibility:[{food:false},{ware:true}]
+      }}});
     }
     for(const i of translucent){
       const key=list[i].geometry.slice(prefix.length),file=key==='cinema_popcorn_machine'?'popcorn_glass':key+'_glass';

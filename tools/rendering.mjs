@@ -8,8 +8,8 @@ export function destructionParticles() {
   return { texture: textureKey(BREAK_DUST), tint_method: 'none', particle_count: 0 };
 }
 export function blockMaterial(key) {
-  // All block color maps are opaque; empty glass is modeled with actual holes.
-  return { texture: textureKey(key), render_method: 'opaque', ambient_occlusion: 1, face_dimming: true };
+  // Only the dedicated cup wall tiles have translucent color pixels.
+  return { texture: textureKey(key), render_method: ['ware_glass','ware_wine_glass'].includes(key)?'blend':'opaque', ambient_occlusion: 1, face_dimming: true };
 }
 export function surfaceProfile(key, role) {
   const baseKey = key.replace(/_serving$/, ''), food = foodMap.get(baseKey);
